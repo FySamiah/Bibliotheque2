@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Livres - Bibliothèque</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .sidebar .nav-link {
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin: 5px 10px;
+            transition: all 0.3s ease;
+        }
+        .sidebar .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+        .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.3);
+            font-weight: bold;
+        }
+        .main-content {
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar">
+                <div class="position-sticky pt-3">
+                    <div class="text-center mb-4">
+                        <h4 class="text-white"><i class="fas fa-book-open"></i> Bibliothèque</h4>
+                        <p class="text-white-50">Administration</p>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/dashboard">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/admin/livres">
+                                <i class="fas fa-book"></i> Gestion des Livres
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/exemplaires">
+                                <i class="fas fa-copy"></i> Gestion des Exemplaires
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/logout">
+                                <i class="fas fa-sign-out-alt"></i> Déconnexion
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-book"></i> Gestion des Livres
+                    </h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <button type="button" class="btn btn-primary" onclick="openAddModal()">
+                            <i class="fas fa-plus"></i> Ajouter un Livre
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Barre de recherche -->
+                <div class="row mb-3">
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="searchInput" placeholder="Rechercher par titre, auteur ou ISBN...">
+                            <button class="btn btn-outline-secondary" type="button" onclick="searchLivres()">
+                                <i class="fas fa-search"></i> Rechercher
+                            </button>
+                            <button class="btn btn-outline-primary" type="button" onclick="loadAllLivres()">
+                                <i class="fas fa-list"></i> Tous les livres
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Container pour les alertes -->
+                <div id="alertContainer"></div>
+
+                <!-- Tableau des livres -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Titre</th>
+                                        <th>Auteur</th>
+                                        <th>ISBN</th>
+                                        <th>Année</th>
+                                        <th>Exemplaires</th>
+                                        <th>Genre</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="livresTableBody">
+                                    <!-- Les livres seront chargés ici -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal pour ajouter/modifier un livre -->
+    <div class="modal fade" id="livreModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Ajouter un livre</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="livreForm">
+                        <input type="hidden" id="livreId">
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Titre *</label>
+                                    <input type="text" class="form-control" id="titre" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Auteur *</label>
+                                    <input type="text" class="form-control" id="auteur" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">ISBN *</label>
+                                    <input type="text" class="form-control" id="isbn" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Année de publication</label>
+                                    <input type="number" class="form-control" id="anneePublication" min="1" max="2025">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Nombre d'exemplaires</label>
+                                    <input type="number" class="form-control" id="nombreExemplaires" min="0" value="1">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Âge minimum</label>
+                                    <input type="number" class="form-control" id="ageMinimum" min="0" value="0">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Genre</label>
+                                    <input type="text" class="form-control" id="genre">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Éditeur</label>
+                                    <input type="text" class="form-control" id="editeur">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Langue</label>
+                            <input type="text" class="form-control" id="langue" value="Français">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Résumé</label>
+                            <textarea class="form-control" id="resume" rows="4"></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Nombre de pages</label>
+                                    <input type="number" class="form-control" id="nombrePages" min="1">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Format</label>
+                                    <select class="form-select" id="format">
+                                        <option value="Broché">Broché</option>
+                                        <option value="Relié">Relié</option>
+                                        <option value="Poche">Poche</option>
+                                        <option value="Numérique">Numérique</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Prix (€)</label>
+                                    <input type="number" class="form-control" id="prix" min="0" step="0.01">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Disponibilité</label>
+                            <select class="form-select" id="disponibilite">
+                                <option value="Disponible">Disponible</option>
+                                <option value="Épuisé">Épuisé</option>
+                                <option value="En commande">En commande</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" id="notes" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary" onclick="submitForm()">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmation de suppression -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmer la suppression</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Êtes-vous sûr de vouloir supprimer ce livre ?</p>
+                    <p class="text-muted" id="deleteLivreTitle"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-danger" onclick="confirmDelete()">Supprimer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentLivreId = null;
+        
+        // Charger tous les livres au démarrage
+        document.addEventListener('DOMContentLoaded', function() {
+            // Vérifier si l'utilisateur est connecté
+            fetch('/api/auth/check-session')
+                .then(response => {
+                    if (!response.ok) {
+                        window.location.href = '/login';
+                        return;
+                    }
+                    loadAllLivres();
+                })
+                .catch(error => {
+                    console.error('Erreur de session:', error);
+                    window.location.href = '/login';
+                });
+        });
+        
+        // Charger tous les livres
+        async function loadAllLivres() {
+            try {
+                const response = await fetch('/api/livres');
+                const livres = await response.json();
+                displayLivres(livres);
+            } catch (error) {
+                showAlert('Erreur lors du chargement des livres: ' + error.message, 'danger');
+            }
+        }
+        
+        // Rechercher des livres
+        async function searchLivres() {
+            const keyword = document.getElementById('searchInput').value.trim();
+            if (!keyword) {
+                loadAllLivres();
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/livres/search?keyword=${encodeURIComponent(keyword)}`);
+                const livres = await response.json();
+                displayLivres(livres);
+            } catch (error) {
+                showAlert('Erreur lors de la recherche: ' + error.message, 'danger');
+            }
+        }
+        
+        // Afficher les livres dans le tableau
+        function displayLivres(livres) {
+            const tbody = document.getElementById('livresTableBody');
+            tbody.innerHTML = '';
+            
+            livres.forEach(livre => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${livre.id}</td>
+                    <td><strong>${livre.titre}</strong></td>
+                    <td>${livre.auteur}</td>
+                    <td>${livre.isbn}</td>
+                    <td>${livre.anneePublication || '-'}</td>
+                    <td>${livre.nombreExemplaires || 0}</td>
+                    <td>${livre.genre || '-'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="editLivre(${livre.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteLivre(${livre.id}, '${livre.titre}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // Ouvrir le modal d'ajout
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = 'Ajouter un livre';
+            document.getElementById('livreForm').reset();
+            document.getElementById('livreId').value = '';
+            currentLivreId = null;
+            new bootstrap.Modal(document.getElementById('livreModal')).show();
+        }
+        
+        // Éditer un livre
+        async function editLivre(id) {
+            try {
+                const response = await fetch(`/api/livres/${id}`);
+                const livre = await response.json();
+                
+                document.getElementById('modalTitle').textContent = 'Modifier le livre';
+                document.getElementById('livreId').value = livre.id;
+                document.getElementById('titre').value = livre.titre;
+                document.getElementById('auteur').value = livre.auteur;
+                document.getElementById('isbn').value = livre.isbn;
+                document.getElementById('anneePublication').value = livre.anneePublication || '';
+                document.getElementById('nombreExemplaires').value = livre.nombreExemplaires || 0;
+                document.getElementById('ageMinimum').value = livre.ageMinimum || 0;
+                document.getElementById('genre').value = livre.genre || '';
+                document.getElementById('editeur').value = livre.editeur || '';
+                document.getElementById('langue').value = livre.langue || 'Français';
+                
+                // Charger la description si elle existe
+                if (livre.description) {
+                    document.getElementById('resume').value = livre.description.resume || '';
+                    document.getElementById('nombrePages').value = livre.description.nombrePages || '';
+                    document.getElementById('format').value = livre.description.format || 'Broché';
+                    document.getElementById('prix').value = livre.description.prix || '';
+                    document.getElementById('disponibilite').value = livre.description.disponibilite || 'Disponible';
+                    document.getElementById('notes').value = livre.description.notes || '';
+                }
+                
+                currentLivreId = id;
+                new bootstrap.Modal(document.getElementById('livreModal')).show();
+            } catch (error) {
+                showAlert('Erreur lors du chargement du livre: ' + error.message, 'danger');
+            }
+        }
+        
+        // Soumettre le formulaire
+        function submitForm() {
+            const livreData = {
+                titre: document.getElementById('titre').value,
+                auteur: document.getElementById('auteur').value,
+                isbn: document.getElementById('isbn').value,
+                anneePublication: parseInt(document.getElementById('anneePublication').value) || null,
+                nombreExemplaires: parseInt(document.getElementById('nombreExemplaires').value) || 0,
+                ageMinimum: parseInt(document.getElementById('ageMinimum').value) || 0,
+                genre: document.getElementById('genre').value,
+                editeur: document.getElementById('editeur').value,
+                langue: document.getElementById('langue').value,
+                resume: document.getElementById('resume').value,
+                nombrePages: parseInt(document.getElementById('nombrePages').value) || null,
+                format: document.getElementById('format').value,
+                prix: parseFloat(document.getElementById('prix').value) || null,
+                disponibilite: document.getElementById('disponibilite').value,
+                notes: document.getElementById('notes').value
+            };
+            
+            const url = currentLivreId ? `/api/livres/${currentLivreId}` : '/api/livres';
+            const method = currentLivreId ? 'PUT' : 'POST';
+            
+            fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(livreData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    showAlert(currentLivreId ? 'Livre modifié avec succès!' : 'Livre ajouté avec succès!', 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('livreModal')).hide();
+                    loadAllLivres();
+                } else {
+                    return response.text();
+                }
+            })
+            .then(error => {
+                if (error) {
+                    showAlert('Erreur: ' + error, 'danger');
+                }
+            })
+            .catch(error => {
+                showAlert('Erreur: ' + error.message, 'danger');
+            });
+        }
+        
+        // Supprimer un livre
+        function deleteLivre(id, titre) {
+            currentLivreId = id;
+            document.getElementById('deleteLivreTitle').textContent = titre;
+            new bootstrap.Modal(document.getElementById('deleteModal')).show();
+        }
+        
+        // Confirmer la suppression
+        async function confirmDelete() {
+            try {
+                const response = await fetch(`/api/livres/${currentLivreId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    showAlert('Livre supprimé avec succès!', 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+                    loadAllLivres();
+                } else {
+                    const error = await response.text();
+                    showAlert('Erreur: ' + error, 'danger');
+                }
+            } catch (error) {
+                showAlert('Erreur: ' + error.message, 'danger');
+            }
+        }
+        
+        // Afficher une alerte
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            alertContainer.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html> 

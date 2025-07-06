@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - Bibliothèque</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .back-link a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>Connexion Bibliothèque</h1>
+        
+        <div id="errorMessage" class="error" style="display: none; margin-bottom: 20px;">
+            <p id="errorText"></p>
+        </div>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="nom">Nom d'utilisateur:</label>
+                <input type="text" id="nom" name="nom" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="motDePasse">Mot de passe:</label>
+                <input type="password" id="motDePasse" name="motDePasse" required>
+            </div>
+            
+            <button type="submit">Se connecter</button>
+        </form>
+        
+        <div id="result" class="result"></div>
+        
+        <div class="info" style="margin-top: 20px; padding: 15px; border-radius: 5px;">
+            <h3>Comptes de test:</h3>
+            <p><strong>Bibliothécaire:</strong><br>
+            Nom: admin<br>
+            Mot de passe: password</p>
+            
+            <p><strong>Adhérents:</strong><br>
+            Nom: adherent1<br>
+            Mot de passe: password</p>
+            
+            <p>Nom: adherent2<br>
+            Mot de passe: password</p>
+        </div>
+        
+        <div class="back-link">
+            <a href="/">← Retour à l'accueil</a>
+        </div>
+    </div>
+
+    <script>
+        // Vérifier les paramètres d'URL pour les erreurs
+        const urlParams = new URLSearchParams(window.location.search);
+        const error = urlParams.get('error');
+        
+        if (error === 'unauthorized') {
+            document.getElementById('errorText').textContent = 'Accès non autorisé. Seuls les bibliothécaires peuvent accéder à cette page.';
+            document.getElementById('errorMessage').style.display = 'block';
+        }
+        
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const nom = document.getElementById('nom').value;
+            const motDePasse = document.getElementById('motDePasse').value;
+            
+            const loginData = {
+                nom: nom,
+                motDePasse: motDePasse
+            };
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(loginData)
+                });
+                
+                const result = await response.json();
+                const resultDiv = document.getElementById('result');
+                
+                if (result.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <h3>✅ ${result.message}</h3>
+                        <p><strong>Type:</strong> ${result.typeUtilisateur}</p>
+                        <p><strong>Nom:</strong> ${result.nom} ${result.prenom}</p>
+                        <p><strong>Identifiant:</strong> ${result.identifiant}</p>
+                    `;
+                    
+                    // Rediriger les bibliothécaires vers le dashboard admin
+                    if (result.typeUtilisateur === 'BIBLIOTHECAIRE') {
+                        setTimeout(() => {
+                            window.location.href = '/admin/dashboard';
+                        }, 2000);
+                    }
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <h3>❌ Échec de la connexion</h3>
+                        <p>${result.message}</p>
+                    `;
+                }
+                
+                resultDiv.style.display = 'block';
+                
+            } catch (error) {
+                const resultDiv = document.getElementById('result');
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <h3>❌ Erreur</h3>
+                    <p>Erreur de connexion: ${error.message}</p>
+                `;
+                resultDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html> 

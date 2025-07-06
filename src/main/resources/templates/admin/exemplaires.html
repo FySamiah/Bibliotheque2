@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Exemplaires - Bibliothèque</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .sidebar .nav-link {
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin: 5px 10px;
+            transition: all 0.3s ease;
+        }
+        .sidebar .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+        .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.3);
+            font-weight: bold;
+        }
+        .main-content {
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .status-disponible { background: #d4edda; color: #155724; }
+        .status-emprunte { background: #fff3cd; color: #856404; }
+        .status-reserve { background: #cce5ff; color: #004085; }
+        .status-en_reparation { background: #f8d7da; color: #721c24; }
+        .status-perdu { background: #f5c6cb; color: #721c24; }
+        .status-retire { background: #e2e3e5; color: #383d41; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar">
+                <div class="position-sticky pt-3">
+                    <div class="text-center mb-4">
+                        <h4 class="text-white"><i class="fas fa-book-open"></i> Bibliothèque</h4>
+                        <p class="text-white-50">Administration</p>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/dashboard">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/livres">
+                                <i class="fas fa-book"></i> Gestion des Livres
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/admin/exemplaires">
+                                <i class="fas fa-copy"></i> Gestion des Exemplaires
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/logout">
+                                <i class="fas fa-sign-out-alt"></i> Déconnexion
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-copy"></i> Gestion des Exemplaires
+                    </h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addExemplaireModal">
+                            <i class="fas fa-plus"></i> Ajouter un Exemplaire
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filtres -->
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <select class="form-select" id="filterLivre">
+                            <option value="">Tous les livres</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="filterStatut">
+                            <option value="">Tous les statuts</option>
+                            <option value="disponible">Disponible</option>
+                            <option value="emprunte">Emprunté</option>
+                            <option value="reserve">Réservé</option>
+                            <option value="en_reparation">En réparation</option>
+                            <option value="perdu">Perdu</option>
+                            <option value="retire">Retiré</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" id="searchInput" placeholder="Rechercher par code-barre, numéro...">
+                    </div>
+                </div>
+
+                <!-- Tableau des exemplaires -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Code-barre</th>
+                                        <th>Numéro</th>
+                                        <th>Livre</th>
+                                        <th>Statut</th>
+                                        <th>État</th>
+                                        <th>Localisation</th>
+                                        <th>Date d'acquisition</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="exemplairesTableBody">
+                                    <!-- Les exemplaires seront chargés ici -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Ajout Exemplaire -->
+    <div class="modal fade" id="addExemplaireModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ajouter un Exemplaire</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addExemplaireForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Livre *</label>
+                                    <select class="form-select" id="livreId" name="livreId" required>
+                                        <option value="">Sélectionner un livre</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Numéro d'exemplaire *</label>
+                                    <input type="text" class="form-control" id="numeroExemplaire" name="numeroExemplaire" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Code-barre *</label>
+                                    <input type="text" class="form-control" id="codeBarre" name="codeBarre" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Statut *</label>
+                                    <select class="form-select" id="statut" name="statut" required>
+                                        <option value="disponible">Disponible</option>
+                                        <option value="emprunte">Emprunté</option>
+                                        <option value="reserve">Réservé</option>
+                                        <option value="en_reparation">En réparation</option>
+                                        <option value="perdu">Perdu</option>
+                                        <option value="retire">Retiré</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">État *</label>
+                                    <select class="form-select" id="etat" name="etat" required>
+                                        <option value="Neuf">Neuf</option>
+                                        <option value="Bon">Bon</option>
+                                        <option value="Moyen">Moyen</option>
+                                        <option value="Mauvais">Mauvais</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Localisation</label>
+                                    <input type="text" class="form-control" id="localisation" name="localisation">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary" onclick="addExemplaire()">Ajouter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Édition Exemplaire -->
+    <div class="modal fade" id="editExemplaireModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Modifier l'Exemplaire</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editExemplaireForm">
+                        <input type="hidden" id="editId" name="id">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Livre *</label>
+                                    <select class="form-select" id="editLivreId" name="livreId" required>
+                                        <option value="">Sélectionner un livre</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Numéro d'exemplaire *</label>
+                                    <input type="text" class="form-control" id="editNumeroExemplaire" name="numeroExemplaire" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Code-barre *</label>
+                                    <input type="text" class="form-control" id="editCodeBarre" name="codeBarre" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Statut *</label>
+                                    <select class="form-select" id="editStatut" name="statut" required>
+                                        <option value="disponible">Disponible</option>
+                                        <option value="emprunte">Emprunté</option>
+                                        <option value="reserve">Réservé</option>
+                                        <option value="en_reparation">En réparation</option>
+                                        <option value="perdu">Perdu</option>
+                                        <option value="retire">Retiré</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">État *</label>
+                                    <select class="form-select" id="editEtat" name="etat" required>
+                                        <option value="Neuf">Neuf</option>
+                                        <option value="Bon">Bon</option>
+                                        <option value="Moyen">Moyen</option>
+                                        <option value="Mauvais">Mauvais</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Localisation</label>
+                                    <input type="text" class="form-control" id="editLocalisation" name="localisation">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" id="editNotes" name="notes" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary" onclick="updateExemplaire()">Modifier</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Confirmation Suppression -->
+    <div class="modal fade" id="deleteExemplaireModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmer la suppression</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Êtes-vous sûr de vouloir supprimer cet exemplaire ?</p>
+                    <p class="text-muted" id="deleteExemplaireInfo"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-danger" onclick="confirmDeleteExemplaire()">Supprimer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let exemplaires = [];
+        let livres = [];
+        let currentExemplaireId = null;
+
+        // Charger les données au démarrage
+        document.addEventListener('DOMContentLoaded', function() {
+            // Vérifier si l'utilisateur est connecté
+            fetch('/api/auth/check-session')
+                .then(response => {
+                    if (!response.ok) {
+                        window.location.href = '/login';
+                        return;
+                    }
+                    loadExemplaires();
+                    loadLivres();
+                    setupEventListeners();
+                })
+                .catch(error => {
+                    console.error('Erreur de session:', error);
+                    window.location.href = '/login';
+                });
+        });
+
+        function setupEventListeners() {
+            // Filtres
+            document.getElementById('filterLivre').addEventListener('change', filterExemplaires);
+            document.getElementById('filterStatut').addEventListener('change', filterExemplaires);
+            document.getElementById('searchInput').addEventListener('input', filterExemplaires);
+        }
+
+        async function loadExemplaires() {
+            try {
+                const response = await fetch('/api/exemplaires');
+                exemplaires = await response.json();
+                displayExemplaires(exemplaires);
+            } catch (error) {
+                console.error('Erreur lors du chargement des exemplaires:', error);
+                showAlert('Erreur lors du chargement des exemplaires', 'danger');
+            }
+        }
+
+        async function loadLivres() {
+            try {
+                const response = await fetch('/api/livres');
+                livres = await response.json();
+                populateLivreSelects();
+            } catch (error) {
+                console.error('Erreur lors du chargement des livres:', error);
+            }
+        }
+
+        function populateLivreSelects() {
+            const livreSelects = ['livreId', 'editLivreId'];
+            livreSelects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                select.innerHTML = '<option value="">Sélectionner un livre</option>';
+                livres.forEach(livre => {
+                    const option = document.createElement('option');
+                    option.value = livre.id;
+                    option.textContent = `${livre.titre} - ${livre.auteur}`;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        function displayExemplaires(exemplairesToShow) {
+            const tbody = document.getElementById('exemplairesTableBody');
+            tbody.innerHTML = '';
+
+            exemplairesToShow.forEach(exemplaire => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${exemplaire.codeBarre}</td>
+                    <td>${exemplaire.numeroExemplaire}</td>
+                    <td>
+                        <strong>${exemplaire.titreLivre}</strong><br>
+                        <small class="text-muted">${exemplaire.auteurLivre}</small>
+                    </td>
+                    <td><span class="status-badge status-${exemplaire.statut}">${exemplaire.statut}</span></td>
+                    <td>${exemplaire.etat}</td>
+                    <td>${exemplaire.localisation || '-'}</td>
+                    <td>${formatDate(exemplaire.dateAcquisition)}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="editExemplaire(${exemplaire.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteExemplaire(${exemplaire.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterExemplaires() {
+            const livreFilter = document.getElementById('filterLivre').value;
+            const statutFilter = document.getElementById('filterStatut').value;
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            let filtered = exemplaires.filter(exemplaire => {
+                const matchesLivre = !livreFilter || exemplaire.livreId == livreFilter;
+                const matchesStatut = !statutFilter || exemplaire.statut === statutFilter;
+                const matchesSearch = !searchTerm || 
+                    exemplaire.codeBarre.toLowerCase().includes(searchTerm) ||
+                    exemplaire.numeroExemplaire.toLowerCase().includes(searchTerm) ||
+                    exemplaire.titreLivre.toLowerCase().includes(searchTerm);
+
+                return matchesLivre && matchesStatut && matchesSearch;
+            });
+
+            displayExemplaires(filtered);
+        }
+
+        async function addExemplaire() {
+            const form = document.getElementById('addExemplaireForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch('/api/exemplaires', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    showAlert('Exemplaire ajouté avec succès!', 'success');
+                    document.getElementById('addExemplaireModal').querySelector('.btn-close').click();
+                    form.reset();
+                    loadExemplaires();
+                } else {
+                    const error = await response.text();
+                    showAlert('Erreur: ' + error, 'danger');
+                }
+            } catch (error) {
+                console.error('Erreur lors de l\'ajout:', error);
+                showAlert('Erreur lors de l\'ajout de l\'exemplaire', 'danger');
+            }
+        }
+
+        async function editExemplaire(id) {
+            try {
+                const response = await fetch(`/api/exemplaires/${id}`);
+                const exemplaire = await response.json();
+
+                // Remplir le formulaire
+                document.getElementById('editId').value = exemplaire.id;
+                document.getElementById('editLivreId').value = exemplaire.livreId;
+                document.getElementById('editNumeroExemplaire').value = exemplaire.numeroExemplaire;
+                document.getElementById('editCodeBarre').value = exemplaire.codeBarre;
+                document.getElementById('editStatut').value = exemplaire.statut;
+                document.getElementById('editEtat').value = exemplaire.etat;
+                document.getElementById('editLocalisation').value = exemplaire.localisation || '';
+                document.getElementById('editNotes').value = exemplaire.notes || '';
+
+                currentExemplaireId = id;
+                new bootstrap.Modal(document.getElementById('editExemplaireModal')).show();
+            } catch (error) {
+                console.error('Erreur lors du chargement de l\'exemplaire:', error);
+                showAlert('Erreur lors du chargement de l\'exemplaire', 'danger');
+            }
+        }
+
+        async function updateExemplaire() {
+            const form = document.getElementById('editExemplaireForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch(`/api/exemplaires/${currentExemplaireId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    showAlert('Exemplaire modifié avec succès!', 'success');
+                    document.getElementById('editExemplaireModal').querySelector('.btn-close').click();
+                    loadExemplaires();
+                } else {
+                    const error = await response.text();
+                    showAlert('Erreur: ' + error, 'danger');
+                }
+            } catch (error) {
+                console.error('Erreur lors de la modification:', error);
+                showAlert('Erreur lors de la modification de l\'exemplaire', 'danger');
+            }
+        }
+
+        function deleteExemplaire(id) {
+            const exemplaire = exemplaires.find(e => e.id === id);
+            document.getElementById('deleteExemplaireInfo').textContent = 
+                `Code-barre: ${exemplaire.codeBarre} - ${exemplaire.titreLivre}`;
+            currentExemplaireId = id;
+            new bootstrap.Modal(document.getElementById('deleteExemplaireModal')).show();
+        }
+
+        async function confirmDeleteExemplaire() {
+            try {
+                const response = await fetch(`/api/exemplaires/${currentExemplaireId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showAlert('Exemplaire supprimé avec succès!', 'success');
+                    document.getElementById('deleteExemplaireModal').querySelector('.btn-close').click();
+                    loadExemplaires();
+                } else {
+                    const error = await response.text();
+                    showAlert('Erreur: ' + error, 'danger');
+                }
+            } catch (error) {
+                console.error('Erreur lors de la suppression:', error);
+                showAlert('Erreur lors de la suppression de l\'exemplaire', 'danger');
+            }
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('fr-FR');
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.querySelector('.main-content').insertBefore(alertDiv, document.querySelector('.main-content').firstChild);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html> 

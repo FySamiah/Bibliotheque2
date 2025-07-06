@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bibliothèque - Accueil</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .features {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .feature {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .feature h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .feature p {
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Bibliothèque</h1>
+        <p class="subtitle">Système de gestion des adhérents et bibliothécaires</p>
+        
+        <a href="/login" class="btn">🔐 Se connecter</a>
+        <a href="/api/auth/test" class="btn">🧪 Tester l'API</a>
+        
+        <div class="features">
+            <div class="feature">
+                <h3>👥 Adhérents</h3>
+                <p>Accès aux services de la bibliothèque avec votre numéro d'adhérent</p>
+            </div>
+            
+            <div class="feature">
+                <h3>👨‍💼 Bibliothécaires</h3>
+                <p>Interface d'administration pour la gestion de la bibliothèque</p>
+            </div>
+            
+            <div class="feature">
+                <h3>🔒 Sécurisé</h3>
+                <p>Authentification sécurisée avec hachage des mots de passe</p>
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px; padding: 20px; background: #e3f2fd; border-radius: 10px;">
+            <h3>📋 Comptes de test</h3>
+            <p><strong>Bibliothécaire (accès gestion livres):</strong> admin / password</p>
+            <p><strong>Adhérents (accès limité):</strong> adherent1 / password ou adherent2 / password</p>
+        </div>
+    </div>
+</body>
+</html> 
