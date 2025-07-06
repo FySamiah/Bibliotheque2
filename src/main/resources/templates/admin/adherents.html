@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Adhérents - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        .main-content {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+        }
+        .badge {
+            border-radius: 20px;
+            padding: 8px 12px;
+        }
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            color: #495057;
+        }
+        .status-actif {
+            background-color: #28a745;
+            color: white;
+        }
+        .status-inactif {
+            background-color: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <div class="text-center mb-4">
+                        <h4><i class="fas fa-book me-2"></i>Bibliothèque</h4>
+                        <p class="small">Espace Administrateur</p>
+                    </div>
+                    
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/dashboard">
+                                <i class="fas fa-tachometer-alt me-2"></i>Tableau de bord
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/livres">
+                                <i class="fas fa-book me-2"></i>Gestion des Livres
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/exemplaires">
+                                <i class="fas fa-copy me-2"></i>Gestion des Exemplaires
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/admin/adherents">
+                                <i class="fas fa-users me-2"></i>Gestion des Adhérents
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/regles">
+                                <i class="fas fa-cog me-2"></i>Paramétrage
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/prets">
+                                <i class="fas fa-book-open me-2"></i>Gestion des Prêts
+                            </a>
+                        </li>
+                        <li class="nav-item mt-3">
+                            <a class="nav-link" href="/logout">
+                                <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-users me-2"></i>Gestion des Adhérents
+                    </h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <button class="btn btn-primary" onclick="showAddAdherentModal()">
+                            <i class="fas fa-plus me-2"></i>Nouvel Adhérent
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filtres -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <label for="statutFilter" class="form-label">Statut</label>
+                                        <select class="form-select" id="statutFilter">
+                                            <option value="">Tous</option>
+                                            <option value="actif">Actif</option>
+                                            <option value="inactif">Inactif</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="typeFilter" class="form-label">Type</label>
+                                        <select class="form-select" id="typeFilter">
+                                            <option value="">Tous</option>
+                                            <option value="etudiant">Étudiant</option>
+                                            <option value="professionnel">Professionnel</option>
+                                            <option value="anonyme">Anonyme</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="searchInput" class="form-label">Rechercher</label>
+                                        <input type="text" class="form-control" id="searchInput" placeholder="Nom, prénom, numéro...">
+                                    </div>
+                                    <div class="col-md-3 d-flex align-items-end">
+                                        <button class="btn btn-primary w-100" onclick="loadAdherents()">
+                                            <i class="fas fa-search me-2"></i>Filtrer
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Liste des adhérents -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-list me-2"></i>Liste des Adhérents
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover" id="adherentsTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Numéro</th>
+                                                <th>Nom</th>
+                                                <th>Prénom</th>
+                                                <th>Type</th>
+                                                <th>Statut</th>
+                                                <th>Quota</th>
+                                                <th>Date d'inscription</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="adherentsTableBody">
+                                            <!-- Les données seront chargées dynamiquement -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div id="noAdherents" class="text-center py-4" style="display: none;">
+                                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                                    <h5 class="text-muted">Aucun adhérent trouvé</h5>
+                                    <p class="text-muted">Aucun adhérent ne correspond à vos critères de recherche.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal pour ajouter/modifier un adhérent -->
+    <div class="modal fade" id="adherentModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="adherentModalTitle">Nouvel Adhérent</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="adherentForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="numeroAdherent" class="form-label">Numéro d'adhérent *</label>
+                                <input type="text" class="form-control" id="numeroAdherent" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="typeAdherent" class="form-label">Type d'adhérent *</label>
+                                <select class="form-select" id="typeAdherent" required>
+                                    <option value="">Sélectionner...</option>
+                                    <option value="etudiant">Étudiant</option>
+                                    <option value="professionnel">Professionnel</option>
+                                    <option value="anonyme">Anonyme</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="nom" class="form-label">Nom *</label>
+                                <input type="text" class="form-control" id="nom" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="prenom" class="form-label">Prénom *</label>
+                                <input type="text" class="form-control" id="prenom" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="adresse" class="form-label">Adresse</label>
+                                <textarea class="form-control" id="adresse" rows="2"></textarea>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="telephone" class="form-label">Téléphone</label>
+                                <input type="text" class="form-control" id="telephone">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="quotaMaximum" class="form-label">Quota maximum</label>
+                                <input type="number" class="form-control" id="quotaMaximum" min="1" value="5">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="statut" class="form-label">Statut</label>
+                                <select class="form-select" id="statut">
+                                    <option value="actif">Actif</option>
+                                    <option value="inactif">Inactif</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary" onclick="saveAdherent()">
+                        <i class="fas fa-save me-2"></i>Enregistrer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentAdherentId = null;
+        let adherents = [];
+
+        // Charger les adhérents au chargement de la page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAdherents();
+        });
+
+        // Fonction pour charger les adhérents
+        async function loadAdherents() {
+            try {
+                const response = await fetch('/admin/api/adherents');
+                adherents = await response.json();
+                
+                displayAdherents(adherents);
+            } catch (error) {
+                console.error('Erreur lors du chargement des adhérents:', error);
+                showError('Erreur lors du chargement des adhérents');
+            }
+        }
+
+        // Fonction pour afficher les adhérents
+        function displayAdherents(adherents) {
+            const tbody = document.getElementById('adherentsTableBody');
+            const noAdherents = document.getElementById('noAdherents');
+            
+            if (adherents.length === 0) {
+                tbody.innerHTML = '';
+                noAdherents.style.display = 'block';
+                return;
+            }
+            
+            noAdherents.style.display = 'none';
+            
+            tbody.innerHTML = adherents.map(adherent => `
+                <tr>
+                    <td><strong>${adherent.numeroAdherent}</strong></td>
+                    <td>${adherent.nom}</td>
+                    <td>${adherent.prenom}</td>
+                    <td>
+                        <span class="badge bg-info">${getTypeText(adherent.typeAdherent)}</span>
+                    </td>
+                    <td>
+                        <span class="badge ${getStatusClass(adherent.statut)}">
+                            ${getStatusText(adherent.statut)}
+                        </span>
+                    </td>
+                    <td>${adherent.quotaActuel}/${adherent.quotaMaximum}</td>
+                    <td>${formatDate(adherent.dateInscription)}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="editAdherent(${adherent.id})" title="Modifier">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        ${adherent.statut === 'actif' ? 
+                            `<button class="btn btn-sm btn-outline-danger" onclick="desactiverAdherent(${adherent.id})" title="Désactiver">
+                                <i class="fas fa-ban"></i>
+                            </button>` : 
+                            `<span class="text-muted small">Désactivé</span>`
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Fonction pour obtenir le texte du type
+        function getTypeText(type) {
+            switch (type) {
+                case 'etudiant':
+                    return 'Étudiant';
+                case 'professionnel':
+                    return 'Professionnel';
+                case 'anonyme':
+                    return 'Anonyme';
+                default:
+                    return type;
+            }
+        }
+
+        // Fonction pour obtenir la classe CSS du statut
+        function getStatusClass(statut) {
+            switch (statut) {
+                case 'actif':
+                    return 'status-actif';
+                case 'inactif':
+                    return 'status-inactif';
+                default:
+                    return 'bg-secondary';
+            }
+        }
+
+        // Fonction pour obtenir le texte du statut
+        function getStatusText(statut) {
+            switch (statut) {
+                case 'actif':
+                    return 'Actif';
+                case 'inactif':
+                    return 'Inactif';
+                default:
+                    return statut;
+            }
+        }
+
+        // Fonction pour formater une date
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('fr-FR');
+        }
+
+        // Fonction pour afficher le modal d'ajout
+        function showAddAdherentModal() {
+            currentAdherentId = null;
+            document.getElementById('adherentModalTitle').textContent = 'Nouvel Adhérent';
+            document.getElementById('adherentForm').reset();
+            
+            const modal = new bootstrap.Modal(document.getElementById('adherentModal'));
+            modal.show();
+        }
+
+        // Fonction pour éditer un adhérent
+        async function editAdherent(id) {
+            try {
+                const response = await fetch(`/admin/api/adherents/${id}`);
+                const adherent = await response.json();
+                
+                currentAdherentId = id;
+                document.getElementById('adherentModalTitle').textContent = 'Modifier l\'Adhérent';
+                
+                // Remplir le formulaire
+                document.getElementById('numeroAdherent').value = adherent.numeroAdherent;
+                document.getElementById('typeAdherent').value = adherent.typeAdherent;
+                document.getElementById('nom').value = adherent.nom;
+                document.getElementById('prenom').value = adherent.prenom;
+                document.getElementById('adresse').value = adherent.adresse || '';
+                document.getElementById('telephone').value = adherent.telephone || '';
+                document.getElementById('quotaMaximum').value = adherent.quotaMaximum;
+                document.getElementById('statut').value = adherent.statut;
+                
+                const modal = new bootstrap.Modal(document.getElementById('adherentModal'));
+                modal.show();
+                
+            } catch (error) {
+                console.error('Erreur lors du chargement de l\'adhérent:', error);
+                alert('Erreur lors du chargement de l\'adhérent');
+            }
+        }
+
+        // Fonction pour sauvegarder un adhérent
+        async function saveAdherent() {
+            const adherentData = {
+                numeroAdherent: document.getElementById('numeroAdherent').value,
+                typeAdherent: document.getElementById('typeAdherent').value,
+                nom: document.getElementById('nom').value,
+                prenom: document.getElementById('prenom').value,
+                adresse: document.getElementById('adresse').value,
+                telephone: document.getElementById('telephone').value,
+                quotaMaximum: parseInt(document.getElementById('quotaMaximum').value),
+                statut: document.getElementById('statut').value
+            };
+            
+            try {
+                const url = currentAdherentId ? 
+                    `/admin/api/adherents/${currentAdherentId}` : 
+                    '/admin/api/adherents';
+                
+                const method = currentAdherentId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(adherentData)
+                });
+                
+                const result = await response.text();
+                
+                if (response.ok) {
+                    alert(result);
+                    bootstrap.Modal.getInstance(document.getElementById('adherentModal')).hide();
+                    loadAdherents(); // Recharger la liste
+                } else {
+                    alert('Erreur: ' + result);
+                }
+                
+            } catch (error) {
+                console.error('Erreur lors de la sauvegarde:', error);
+                alert('Erreur lors de la sauvegarde de l\'adhérent');
+            }
+        }
+
+        // Fonction pour désactiver un adhérent
+        async function desactiverAdherent(id) {
+            if (!confirm('Voulez-vous vraiment désactiver cet adhérent ?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/admin/api/adherents/${id}/desactiver`, {
+                    method: 'POST'
+                });
+                
+                const result = await response.text();
+                
+                if (response.ok) {
+                    alert(result);
+                    loadAdherents(); // Recharger la liste
+                } else {
+                    alert('Erreur: ' + result);
+                }
+                
+            } catch (error) {
+                console.error('Erreur lors de la désactivation:', error);
+                alert('Erreur lors de la désactivation de l\'adhérent');
+            }
+        }
+
+        // Fonction pour afficher une erreur
+        function showError(message) {
+            alert(message);
+        }
+    </script>
+</body>
+</html> 

@@ -1,0 +1,47 @@
+<!-- Sidebar -->
+<nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+    <div class="position-sticky pt-3">
+        <div class="text-center mb-4">
+            <h4><i class="fas fa-book me-2"></i>Bibliothèque</h4>
+            <p class="small">Espace Administrateur</p>
+        </div>
+        
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${#httpServletRequest.requestURI == '/admin/dashboard' ? 'active' : ''}" href="/admin/dashboard">
+                    <i class="fas fa-tachometer-alt me-2"></i>Tableau de bord
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${#httpServletRequest.requestURI == '/admin/livres' ? 'active' : ''}" href="/admin/livres">
+                    <i class="fas fa-book me-2"></i>Gestion des Livres
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${#httpServletRequest.requestURI == '/admin/exemplaires' ? 'active' : ''}" href="/admin/exemplaires">
+                    <i class="fas fa-copy me-2"></i>Gestion des Exemplaires
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${#httpServletRequest.requestURI == '/admin/adherents' ? 'active' : ''}" href="/admin/adherents">
+                    <i class="fas fa-users me-2"></i>Gestion des Adhérents
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${#httpServletRequest.requestURI == '/admin/regles' ? 'active' : ''}" href="/admin/regles">
+                    <i class="fas fa-cog me-2"></i>Paramétrage
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${#httpServletRequest.requestURI == '/admin/prets' ? 'active' : ''}" href="/admin/prets">
+                    <i class="fas fa-book-open me-2"></i>Gestion des Prêts
+                </a>
+            </li>
+            <li class="nav-item mt-3">
+                <a class="nav-link" href="/logout">
+                    <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
+                </a>
+            </li>
+        </ul>
+    </div>
+</nav> 

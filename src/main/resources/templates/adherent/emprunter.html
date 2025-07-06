@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emprunter un Livre - Adhérent</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        .main-content {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+        }
+        .book-info {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .date-info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <div class="text-center mb-4">
+                        <h4><i class="fas fa-book me-2"></i>Bibliothèque</h4>
+                        <p class="small">Espace Adhérent</p>
+                    </div>
+                    
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/adherent/dashboard">
+                                <i class="fas fa-tachometer-alt me-2"></i>Tableau de bord
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/adherent/livres">
+                                <i class="fas fa-book me-2"></i>Catalogue des Livres
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/adherent/prets">
+                                <i class="fas fa-book-open me-2"></i>Mes Prêts
+                            </a>
+                        </li>
+                        <li class="nav-item mt-3">
+                            <a class="nav-link" href="/logout">
+                                <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-book-open me-2"></i>Emprunter un Livre
+                    </h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <a href="/adherent/livres" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Retour au catalogue
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Informations du livre -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>Informations du Livre
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="book-info" id="bookInfo">
+                                    <!-- Les informations du livre seront chargées ici -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulaire d'emprunt -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-calendar-alt me-2"></i>Détails de l'Emprunt
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="empruntForm">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="dateDebut" class="form-label">Date de début *</label>
+                                                <input type="date" class="form-control" id="dateDebut" required>
+                                                <div class="form-text">Date à laquelle vous commencez l'emprunt</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="dateFinPrevue" class="form-label">Date de retour prévue *</label>
+                                                <input type="date" class="form-control" id="dateFinPrevue" required readonly>
+                                                <div class="form-text">Calculée automatiquement selon les règles</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="typePret" class="form-label">Type d'emprunt *</label>
+                                                <select class="form-select" id="typePret" required>
+                                                    <option value="">Sélectionner...</option>
+                                                    <option value="domicile">Domicile</option>
+                                                    <option value="sur_lieu">Sur place</option>
+                                                </select>
+                                                <div class="form-text">Domicile : vous emportez le livre | Sur place : consultation en bibliothèque</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="exemplaireId" class="form-label">Exemplaire *</label>
+                                                <select class="form-select" id="exemplaireId" required>
+                                                    <option value="">Sélectionner un exemplaire...</option>
+                                                </select>
+                                                <div class="form-text">Choisissez l'exemplaire que vous souhaitez emprunter</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="notes" class="form-label">Notes (optionnel)</label>
+                                        <textarea class="form-control" id="notes" rows="3" placeholder="Informations supplémentaires..."></textarea>
+                                    </div>
+                                    
+                                    <!-- Informations importantes -->
+                                    <div class="date-info">
+                                        <h6><i class="fas fa-exclamation-triangle me-2"></i>Informations importantes</h6>
+                                        <ul class="mb-0">
+                                            <li>La durée d'emprunt est calculée selon votre type d'adhérent</li>
+                                            <li>Vous pouvez prolonger votre prêt jusqu'à <span id="maxProlongations">0</span> fois</li>
+                                            <li>Une amende de <span id="amendeParJour">0.50</span>€ sera appliquée par jour de retard</li>
+                                            <li>Votre quota actuel : <span id="quotaActuel">0</span> / <span id="quotaMax">5</span> livres</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between">
+                                        <button type="button" class="btn btn-secondary" onclick="history.back()">
+                                            <i class="fas fa-times me-2"></i>Annuler
+                                        </button>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-check me-2"></i>Confirmer l'emprunt
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let livreId = null;
+        let reglesAdherent = null;
+        let quotaActuel = 0;
+
+        // Charger les données au chargement de la page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Récupérer l'ID du livre depuis l'URL
+            const urlParams = new URLSearchParams(window.location.search);
+            livreId = urlParams.get('livreId');
+            
+            if (livreId) {
+                loadLivreInfo();
+                loadExemplaires();
+                loadReglesAdherent();
+                loadQuotaActuel();
+            } else {
+                showError('ID du livre manquant');
+            }
+        });
+
+        // Charger les informations du livre
+        async function loadLivreInfo() {
+            try {
+                const response = await fetch(`/api/livres/${livreId}`);
+                const livre = await response.json();
+                
+                document.getElementById('bookInfo').innerHTML = `
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h4>${livre.titre}</h4>
+                            <p class="text-muted mb-2"><strong>Auteur:</strong> ${livre.auteur}</p>
+                            <p class="text-muted mb-2"><strong>Genre:</strong> ${livre.genre || 'Non spécifié'}</p>
+                            <p class="text-muted mb-2"><strong>ISBN:</strong> ${livre.isbn}</p>
+                            <p class="text-muted mb-2"><strong>Éditeur:</strong> ${livre.editeur || 'Non spécifié'}</p>
+                            <p class="text-muted mb-2"><strong>Année:</strong> ${livre.anneePublication || 'Non spécifié'}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-end">
+                                <span class="badge bg-success fs-6">Disponible</span>
+                            </div>
+                        </div>
+                    </div>
+                    ${livre.description ? `<hr><p><strong>Description:</strong> ${livre.description}</p>` : ''}
+                `;
+                
+            } catch (error) {
+                console.error('Erreur lors du chargement du livre:', error);
+                showError('Erreur lors du chargement des informations du livre');
+            }
+        }
+
+        // Charger les exemplaires disponibles
+        async function loadExemplaires() {
+            try {
+                const response = await fetch(`/api/livres/${livreId}/exemplaires`);
+                const exemplaires = await response.json();
+                
+                const select = document.getElementById('exemplaireId');
+                select.innerHTML = '<option value="">Sélectionner un exemplaire...</option>';
+                
+                exemplaires.forEach(exemplaire => {
+                    if (exemplaire.statut === 'disponible') {
+                        const option = document.createElement('option');
+                        option.value = exemplaire.id;
+                        option.textContent = `${exemplaire.codeBarre} - ${exemplaire.etat || 'Bon'}`;
+                        select.appendChild(option);
+                    }
+                });
+                
+            } catch (error) {
+                console.error('Erreur lors du chargement des exemplaires:', error);
+                showError('Erreur lors du chargement des exemplaires');
+            }
+        }
+
+        // Charger les règles de l'adhérent
+        async function loadReglesAdherent() {
+            try {
+                const response = await fetch('/api/adherents/regles');
+                reglesAdherent = await response.json();
+                
+                document.getElementById('maxProlongations').textContent = reglesAdherent.nombreProlongationsMax || 0;
+                document.getElementById('amendeParJour').textContent = reglesAdherent.amendeParJour || 0.50;
+                
+            } catch (error) {
+                console.error('Erreur lors du chargement des règles:', error);
+            }
+        }
+
+        // Charger le quota actuel
+        async function loadQuotaActuel() {
+            try {
+                const response = await fetch('/api/adherents/quota');
+                const quota = await response.json();
+                quotaActuel = quota.nombrePretsEnCours || 0;
+                
+                document.getElementById('quotaActuel').textContent = quotaActuel;
+                document.getElementById('quotaMax').textContent = quota.quotaMaximum || 5;
+                
+            } catch (error) {
+                console.error('Erreur lors du chargement du quota:', error);
+            }
+        }
+
+        // Calculer la date de fin prévue
+        function calculateDateFinPrevue() {
+            const dateDebut = document.getElementById('dateDebut').value;
+            if (dateDebut && reglesAdherent) {
+                const date = new Date(dateDebut);
+                date.setDate(date.getDate() + (reglesAdherent.dureeEmpruntJours || 14));
+                
+                const dateFin = date.toISOString().split('T')[0];
+                document.getElementById('dateFinPrevue').value = dateFin;
+            }
+        }
+
+        // Événement pour calculer la date de fin
+        document.getElementById('dateDebut').addEventListener('change', calculateDateFinPrevue);
+
+        // Soumettre le formulaire
+        document.getElementById('empruntForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Vérifier le quota
+            if (quotaActuel >= (reglesAdherent?.quotaMaximum || 5)) {
+                showError('Vous avez atteint votre quota maximum d\'emprunts');
+                return;
+            }
+            
+            const formData = {
+                adherentId: null, // Sera récupéré côté serveur
+                exemplaireId: parseInt(document.getElementById('exemplaireId').value),
+                dateDebut: document.getElementById('dateDebut').value,
+                dateFinPrevue: document.getElementById('dateFinPrevue').value,
+                typePret: document.getElementById('typePret').value,
+                notes: document.getElementById('notes').value
+            };
+            
+            try {
+                const response = await fetch('/api/prets', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    alert('Emprunt créé avec succès !');
+                    window.location.href = '/adherent/prets';
+                } else {
+                    const error = await response.text();
+                    showError('Erreur lors de la création du prêt: ' + error);
+                }
+            } catch (error) {
+                console.error('Erreur lors de la création du prêt:', error);
+                showError('Erreur lors de la création du prêt');
+            }
+        });
+
+        // Afficher une erreur
+        function showError(message) {
+            alert(message);
+        }
+
+        // Définir la date de début à aujourd'hui par défaut
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dateDebut').value = today;
+            calculateDateFinPrevue();
+        });
+    </script>
+</body>
+</html> 

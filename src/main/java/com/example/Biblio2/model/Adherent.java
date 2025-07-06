@@ -11,11 +11,7 @@ public class Adherent {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    @OneToOne
-    @JoinColumn(name = "utilisateur_id", referencedColumnName = "id")
-    private Utilisateur utilisateur;
-    
-    @Column(name = "numero_adherent", unique = true, nullable = false)
+    @Column(name = "numero_adherent", nullable = false, unique = true)
     private String numeroAdherent;
     
     @Column(name = "nom", nullable = false)
@@ -24,28 +20,35 @@ public class Adherent {
     @Column(name = "prenom", nullable = false)
     private String prenom;
     
+    @Column(name = "type_adherent", nullable = false)
+    private String typeAdherent; // etudiant, professionnel, anonyme
+    
     @Column(name = "adresse")
     private String adresse;
     
     @Column(name = "telephone")
     private String telephone;
     
-    @Column(name = "date_inscription")
-    private LocalDate dateInscription;
+    @Column(name = "statut", nullable = false)
+    private String statut = "actif"; // actif, inactif
     
-    @Column(name = "statut")
-    private String statut;
+    @Column(name = "date_inscription", nullable = false)
+    private LocalDate dateInscription = LocalDate.now();
+    
+    @Column(name = "quota_actuel")
+    private Integer quotaActuel = 0;
+    
+    @Column(name = "quota_maximum")
+    private Integer quotaMaximum = 5;
     
     // Constructeurs
     public Adherent() {}
     
-    public Adherent(Utilisateur utilisateur, String numeroAdherent, String nom, String prenom) {
-        this.utilisateur = utilisateur;
+    public Adherent(String numeroAdherent, String nom, String prenom, String typeAdherent) {
         this.numeroAdherent = numeroAdherent;
         this.nom = nom;
         this.prenom = prenom;
-        this.dateInscription = LocalDate.now();
-        this.statut = "actif";
+        this.typeAdherent = typeAdherent;
     }
     
     // Getters et Setters
@@ -55,14 +58,6 @@ public class Adherent {
     
     public void setId(Long id) {
         this.id = id;
-    }
-    
-    public Utilisateur getUtilisateur() {
-        return utilisateur;
-    }
-    
-    public void setUtilisateur(Utilisateur utilisateur) {
-        this.utilisateur = utilisateur;
     }
     
     public String getNumeroAdherent() {
@@ -89,6 +84,14 @@ public class Adherent {
         this.prenom = prenom;
     }
     
+    public String getTypeAdherent() {
+        return typeAdherent;
+    }
+    
+    public void setTypeAdherent(String typeAdherent) {
+        this.typeAdherent = typeAdherent;
+    }
+    
     public String getAdresse() {
         return adresse;
     }
@@ -105,6 +108,14 @@ public class Adherent {
         this.telephone = telephone;
     }
     
+    public String getStatut() {
+        return statut;
+    }
+    
+    public void setStatut(String statut) {
+        this.statut = statut;
+    }
+    
     public LocalDate getDateInscription() {
         return dateInscription;
     }
@@ -113,11 +124,19 @@ public class Adherent {
         this.dateInscription = dateInscription;
     }
     
-    public String getStatut() {
-        return statut;
+    public Integer getQuotaActuel() {
+        return quotaActuel;
     }
     
-    public void setStatut(String statut) {
-        this.statut = statut;
+    public void setQuotaActuel(Integer quotaActuel) {
+        this.quotaActuel = quotaActuel;
+    }
+    
+    public Integer getQuotaMaximum() {
+        return quotaMaximum;
+    }
+    
+    public void setQuotaMaximum(Integer quotaMaximum) {
+        this.quotaMaximum = quotaMaximum;
     }
 } 

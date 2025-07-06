@@ -6,6 +6,9 @@ import com.example.Biblio2.model.Livre;
 import com.example.Biblio2.service.LivreService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,9 +23,23 @@ public class LivreController {
     @Autowired
     private LivreService livreService;
     
-    // Récupérer tous les livres
+    // Récupérer tous les livres avec pagination et filtres
     @GetMapping
-    public ResponseEntity<List<LivreResponseDTO>> getAllLivres() {
+    public ResponseEntity<Page<LivreResponseDTO>> getAllLivres(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "12") int size,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String genre,
+            @RequestParam(required = false) String disponibilite) {
+        
+        Pageable pageable = PageRequest.of(page, size);
+        Page<LivreResponseDTO> livres = livreService.getLivresWithFilters(pageable, search, genre, disponibilite);
+        return ResponseEntity.ok(livres);
+    }
+    
+    // Récupérer tous les livres (sans pagination - pour compatibilité)
+    @GetMapping("/all")
+    public ResponseEntity<List<LivreResponseDTO>> getAllLivresSimple() {
         List<LivreResponseDTO> livres = livreService.getAllLivres();
         return ResponseEntity.ok(livres);
     }
@@ -30,9 +47,12 @@ public class LivreController {
     // Récupérer un livre par ID
     @GetMapping("/{id}")
     public ResponseEntity<Livre> getLivreById(@PathVariable Long id) {
-        Optional<Livre> livre = livreService.getLivreById(id);
-        return livre.map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        Optional<Livre> livreOpt = livreService.getLivreById(id);
+        if (livreOpt.isPresent()) {
+            return ResponseEntity.ok(livreOpt.get());
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
     
     // Récupérer un livre par ISBN
@@ -98,6 +118,17 @@ public class LivreController {
             return ResponseEntity.ok(exemplaires);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Erreur: " + e.getMessage());
+        }
+    }
+    
+    // Initialiser les données de test
+    @PostMapping("/init")
+    public ResponseEntity<?> initializeTestData() {
+        try {
+            livreService.initializeTestData();
+            return ResponseEntity.ok("Données de test initialisées avec succès");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Erreur lors de l'initialisation: " + e.getMessage());
         }
     }
 } 

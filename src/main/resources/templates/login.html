@@ -133,15 +133,21 @@
         
         <div class="info" style="margin-top: 20px; padding: 15px; border-radius: 5px;">
             <h3>Comptes de test:</h3>
-            <p><strong>Bibliothécaire:</strong><br>
-            Nom: admin<br>
+            <p><strong>Bibliothécaires:</strong><br>
+            Nom: BIB001<br>
+            Mot de passe: password</p>
+            
+            <p>Nom: BIB002<br>
             Mot de passe: password</p>
             
             <p><strong>Adhérents:</strong><br>
-            Nom: adherent1<br>
+            Nom: ADH001<br>
             Mot de passe: password</p>
             
-            <p>Nom: adherent2<br>
+            <p>Nom: ADH002<br>
+            Mot de passe: password</p>
+            
+            <p>Nom: ADH003<br>
             Mot de passe: password</p>
         </div>
         
@@ -192,10 +198,14 @@
                         <p><strong>Identifiant:</strong> ${result.identifiant}</p>
                     `;
                     
-                    // Rediriger les bibliothécaires vers le dashboard admin
+                    // Rediriger selon le type d'utilisateur
                     if (result.typeUtilisateur === 'BIBLIOTHECAIRE') {
                         setTimeout(() => {
                             window.location.href = '/admin/dashboard';
+                        }, 2000);
+                    } else if (result.typeUtilisateur === 'ADHERENT') {
+                        setTimeout(() => {
+                            window.location.href = '/adherent/dashboard';
                         }, 2000);
                     }
                 } else {

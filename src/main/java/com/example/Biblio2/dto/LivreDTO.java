@@ -1,6 +1,7 @@
 package com.example.Biblio2.dto;
 
 import jakarta.validation.constraints.*;
+import java.time.LocalDate;
 
 public class LivreDTO {
     
@@ -28,6 +29,9 @@ public class LivreDTO {
     private String genre;
     private String editeur;
     private String langue;
+    
+    // Date d'ajout
+    private LocalDate dateAjout;
     
     // Informations de description
     private String resume;
@@ -126,6 +130,14 @@ public class LivreDTO {
     
     public void setLangue(String langue) {
         this.langue = langue;
+    }
+    
+    public LocalDate getDateAjout() {
+        return dateAjout;
+    }
+    
+    public void setDateAjout(LocalDate dateAjout) {
+        this.dateAjout = dateAjout;
     }
     
     public String getResume() {

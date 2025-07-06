@@ -2,12 +2,10 @@ package com.example.Biblio2.service;
 
 import com.example.Biblio2.model.Adherent;
 import com.example.Biblio2.model.Bibliothecaire;
-import com.example.Biblio2.model.Utilisateur;
 import com.example.Biblio2.model.Livre;
 import com.example.Biblio2.model.Description;
 import com.example.Biblio2.repository.AdherentRepository;
 import com.example.Biblio2.repository.BibliothecaireRepository;
-import com.example.Biblio2.repository.UtilisateurRepository;
 import com.example.Biblio2.repository.LivreRepository;
 import com.example.Biblio2.repository.DescriptionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,9 +14,6 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class DataInitializationService implements CommandLineRunner {
-    
-    @Autowired
-    private UtilisateurRepository utilisateurRepository;
     
     @Autowired
     private AdherentRepository adherentRepository;
@@ -32,61 +27,46 @@ public class DataInitializationService implements CommandLineRunner {
     @Autowired
     private DescriptionRepository descriptionRepository;
     
-    @Autowired
-    private PasswordService passwordService;
-    
     @Override
     public void run(String... args) throws Exception {
         // Vérifier si des données existent déjà
-        if (utilisateurRepository.count() == 0) {
+        if (adherentRepository.count() == 0 && bibliothecaireRepository.count() == 0) {
             initializeData();
         }
     }
     
     public void initializeData() {
-        // Créer les utilisateurs avec mots de passe hachés
-        String hashedPassword = passwordService.hashPassword("password");
-        
-        // Vérifier si l'utilisateur admin existe déjà
-        Utilisateur adminUser = utilisateurRepository.findByNom("admin").orElse(null);
-        if (adminUser == null) {
-            adminUser = new Utilisateur("admin", hashedPassword, "admin@bibliotheque.com");
-            adminUser = utilisateurRepository.save(adminUser);
+        // Créer les bibliothécaires s'ils n'existent pas
+        if (bibliothecaireRepository.findByMatricule("BIB001").isEmpty()) {
+            Bibliothecaire bibliothecaire1 = new Bibliothecaire("BIB001", "Dupont", "Marie", "Bibliothécaire en chef");
+            bibliothecaireRepository.save(bibliothecaire1);
         }
         
-        // Vérifier si l'utilisateur adherent1 existe déjà
-        Utilisateur adherent1User = utilisateurRepository.findByNom("adherent1").orElse(null);
-        if (adherent1User == null) {
-            adherent1User = new Utilisateur("adherent1", hashedPassword, "adherent1@email.com");
-            adherent1User = utilisateurRepository.save(adherent1User);
-        }
-        
-        // Vérifier si l'utilisateur adherent2 existe déjà
-        Utilisateur adherent2User = utilisateurRepository.findByNom("adherent2").orElse(null);
-        if (adherent2User == null) {
-            adherent2User = new Utilisateur("adherent2", hashedPassword, "adherent2@email.com");
-            adherent2User = utilisateurRepository.save(adherent2User);
-        }
-        
-        // Créer le bibliothécaire s'il n'existe pas
-        if (bibliothecaireRepository.findByUtilisateurId(adminUser.getId()).isEmpty()) {
-            Bibliothecaire bibliothecaire = new Bibliothecaire(adminUser, "BIB001", "Dupont", "Marie", "Bibliothécaire en chef");
-            bibliothecaireRepository.save(bibliothecaire);
+        if (bibliothecaireRepository.findByMatricule("BIB002").isEmpty()) {
+            Bibliothecaire bibliothecaire2 = new Bibliothecaire("BIB002", "Martin", "Pierre", "Bibliothécaire");
+            bibliothecaireRepository.save(bibliothecaire2);
         }
         
         // Créer les adhérents s'ils n'existent pas
-        if (adherentRepository.findByUtilisateurId(adherent1User.getId()).isEmpty()) {
-            Adherent adherent1 = new Adherent(adherent1User, "ADH001", "Martin", "Jean");
+        if (adherentRepository.findByNumeroAdherent("ADH001").isEmpty()) {
+            Adherent adherent1 = new Adherent("ADH001", "Martin", "Jean", "etudiant");
             adherent1.setAdresse("123 Rue de la Paix, Paris");
             adherent1.setTelephone("0123456789");
             adherentRepository.save(adherent1);
         }
         
-        if (adherentRepository.findByUtilisateurId(adherent2User.getId()).isEmpty()) {
-            Adherent adherent2 = new Adherent(adherent2User, "ADH002", "Bernard", "Sophie");
+        if (adherentRepository.findByNumeroAdherent("ADH002").isEmpty()) {
+            Adherent adherent2 = new Adherent("ADH002", "Bernard", "Sophie", "professionnel");
             adherent2.setAdresse("456 Avenue des Champs, Lyon");
             adherent2.setTelephone("0987654321");
             adherentRepository.save(adherent2);
+        }
+        
+        if (adherentRepository.findByNumeroAdherent("ADH003").isEmpty()) {
+            Adherent adherent3 = new Adherent("ADH003", "Dubois", "Paul", "etudiant");
+            adherent3.setAdresse("789 Boulevard Central, Marseille");
+            adherent3.setTelephone("0555666777");
+            adherentRepository.save(adherent3);
         }
         
         // Créer des livres de test

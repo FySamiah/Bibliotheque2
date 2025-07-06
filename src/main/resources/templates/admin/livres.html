@@ -54,31 +54,47 @@
     <div class="container-fluid">
         <div class="row">
             <!-- Sidebar -->
-            <nav class="col-md-3 col-lg-2 d-md-block sidebar">
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
                 <div class="position-sticky pt-3">
                     <div class="text-center mb-4">
-                        <h4 class="text-white"><i class="fas fa-book-open"></i> Bibliothèque</h4>
-                        <p class="text-white-50">Administration</p>
+                        <h4><i class="fas fa-book me-2"></i>Bibliothèque</h4>
+                        <p class="small">Espace Administrateur</p>
                     </div>
+                    
                     <ul class="nav flex-column">
                         <li class="nav-item">
                             <a class="nav-link" href="/admin/dashboard">
-                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                                <i class="fas fa-tachometer-alt me-2"></i>Tableau de bord
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link active" href="/admin/livres">
-                                <i class="fas fa-book"></i> Gestion des Livres
+                                <i class="fas fa-book me-2"></i>Gestion des Livres
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="/admin/exemplaires">
-                                <i class="fas fa-copy"></i> Gestion des Exemplaires
+                                <i class="fas fa-copy me-2"></i>Gestion des Exemplaires
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link" href="/admin/adherents">
+                                <i class="fas fa-users me-2"></i>Gestion des Adhérents
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/regles">
+                                <i class="fas fa-cog me-2"></i>Paramétrage
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/prets">
+                                <i class="fas fa-book-open me-2"></i>Gestion des Prêts
+                            </a>
+                        </li>
+                        <li class="nav-item mt-3">
                             <a class="nav-link" href="/logout">
-                                <i class="fas fa-sign-out-alt"></i> Déconnexion
+                                <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
                             </a>
                         </li>
                     </ul>
@@ -298,7 +314,7 @@
         // Charger tous les livres
         async function loadAllLivres() {
             try {
-                const response = await fetch('/api/livres');
+                const response = await fetch('/api/livres/all');
                 const livres = await response.json();
                 displayLivres(livres);
             } catch (error) {

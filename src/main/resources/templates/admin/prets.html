@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Prêts - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        .main-content {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+        }
+        .badge {
+            border-radius: 20px;
+            padding: 8px 12px;
+        }
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            color: #495057;
+        }
+        .status-en-cours {
+            background-color: #28a745;
+            color: white;
+        }
+        .status-retourne {
+            background-color: #6c757d;
+            color: white;
+        }
+        .status-en-retard {
+            background-color: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <div class="text-center mb-4">
+                        <h4><i class="fas fa-book me-2"></i>Bibliothèque</h4>
+                        <p class="small">Espace Administrateur</p>
+                    </div>
+                    
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/dashboard">
+                                <i class="fas fa-tachometer-alt me-2"></i>Tableau de bord
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/livres">
+                                <i class="fas fa-book me-2"></i>Gestion des Livres
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/exemplaires">
+                                <i class="fas fa-copy me-2"></i>Gestion des Exemplaires
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/adherents">
+                                <i class="fas fa-users me-2"></i>Gestion des Adhérents
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/regles">
+                                <i class="fas fa-cog me-2"></i>Paramétrage
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/admin/prets">
+                                <i class="fas fa-book-open me-2"></i>Gestion des Prêts
+                            </a>
+                        </li>
+                        <li class="nav-item mt-3">
+                            <a class="nav-link" href="/logout">
+                                <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-book-open me-2"></i>Gestion des Prêts
+                    </h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <span class="text-muted">Bienvenue, <span th:text="${username}">Admin</span></span>
+                    </div>
+                </div>
+
+                <!-- Statistiques -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body text-center">
+                                <h3 class="card-title" id="totalPrets">0</h3>
+                                <p class="card-text">Total des prêts</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-success text-white">
+                            <div class="card-body text-center">
+                                <h3 class="card-title" id="pretsEnCours">0</h3>
+                                <p class="card-text">Prêts en cours</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-warning text-white">
+                            <div class="card-body text-center">
+                                <h3 class="card-title" id="pretsEnRetard">0</h3>
+                                <p class="card-text">Prêts en retard</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-info text-white">
+                            <div class="card-body text-center">
+                                <h3 class="card-title" id="pretsRetournes">0</h3>
+                                <p class="card-text">Prêts retournés</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtres -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <label for="statutFilter" class="form-label">Statut</label>
+                                        <select class="form-select" id="statutFilter">
+                                            <option value="">Tous</option>
+                                            <option value="en_cours">En cours</option>
+                                            <option value="retourne">Retournés</option>
+                                            <option value="en_retard">En retard</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="adherentFilter" class="form-label">Adhérent</label>
+                                        <input type="text" class="form-control" id="adherentFilter" placeholder="Nom, prénom...">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="livreFilter" class="form-label">Livre</label>
+                                        <input type="text" class="form-control" id="livreFilter" placeholder="Titre, auteur...">
+                                    </div>
+                                    <div class="col-md-3 d-flex align-items-end">
+                                        <button class="btn btn-primary w-100" onclick="loadPrets()">
+                                            <i class="fas fa-search me-2"></i>Filtrer
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Liste des prêts -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-list me-2"></i>Liste des Prêts
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover" id="pretsTable">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Adhérent</th>
+                                                <th>Livre</th>
+                                                <th>Exemplaire</th>
+                                                <th>Date d'emprunt</th>
+                                                <th>Date de retour prévue</th>
+                                                <th>Date de retour effective</th>
+                                                <th>Statut</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="pretsTableBody">
+                                            <!-- Les données seront chargées dynamiquement -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div id="noPrets" class="text-center py-4" style="display: none;">
+                                    <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                                    <h5 class="text-muted">Aucun prêt trouvé</h5>
+                                    <p class="text-muted">Aucun prêt ne correspond à vos critères de recherche.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal pour les détails du prêt -->
+    <div class="modal fade" id="pretModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="pretModalTitle">Détails du Prêt</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="pretModalBody">
+                    <!-- Le contenu sera chargé dynamiquement -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                    <button type="button" class="btn btn-success" id="retournerBtn" onclick="retournerPret()">
+                        <i class="fas fa-check me-2"></i>Marquer comme retourné
+                    </button>
+                    <button type="button" class="btn btn-warning" id="prolongerBtn" onclick="prolongerPret()">
+                        <i class="fas fa-clock me-2"></i>Prolonger
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentPretId = null;
+
+        // Charger les prêts au chargement de la page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPrets();
+            loadStats();
+        });
+
+        // Fonction pour charger les statistiques
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/prets');
+                const prets = await response.json();
+                
+                const total = prets.length;
+                const enCours = prets.filter(p => p.statut === 'en_cours').length;
+                const enRetard = prets.filter(p => p.statut === 'en_cours' && new Date(p.dateFinPrevue) < new Date()).length;
+                const retournes = prets.filter(p => p.statut === 'retourne').length;
+                
+                document.getElementById('totalPrets').textContent = total;
+                document.getElementById('pretsEnCours').textContent = enCours;
+                document.getElementById('pretsEnRetard').textContent = enRetard;
+                document.getElementById('pretsRetournes').textContent = retournes;
+                
+            } catch (error) {
+                console.error('Erreur lors du chargement des statistiques:', error);
+            }
+        }
+
+        // Fonction pour charger les prêts
+        async function loadPrets() {
+            try {
+                const response = await fetch('/api/prets');
+                const prets = await response.json();
+                
+                displayPrets(prets);
+            } catch (error) {
+                console.error('Erreur lors du chargement des prêts:', error);
+                showError('Erreur lors du chargement des prêts');
+            }
+        }
+
+        // Fonction pour afficher les prêts
+        function displayPrets(prets) {
+            const tbody = document.getElementById('pretsTableBody');
+            const noPrets = document.getElementById('noPrets');
+            
+            if (prets.length === 0) {
+                tbody.innerHTML = '';
+                noPrets.style.display = 'block';
+                return;
+            }
+            
+            noPrets.style.display = 'none';
+            
+            tbody.innerHTML = prets.map(pret => `
+                <tr>
+                    <td>${pret.id}</td>
+                    <td>
+                        <strong>${pret.adherentNom} ${pret.adherentPrenom}</strong><br>
+                        <small class="text-muted">${pret.adherentId}</small>
+                    </td>
+                    <td>
+                        <strong>${pret.livreTitre}</strong><br>
+                        <small class="text-muted">${pret.livreAuteur}</small>
+                    </td>
+                    <td><code>${pret.exemplaireCodeBarre}</code></td>
+                    <td>${formatDate(pret.dateDebut)}</td>
+                    <td>${formatDate(pret.dateFinPrevue)}</td>
+                    <td>${pret.dateRetourEffective ? formatDate(pret.dateRetourEffective) : '-'}</td>
+                    <td>
+                        <span class="badge ${getStatusClass(pret.statut)}">
+                            ${getStatusText(pret.statut)}
+                        </span>
+                        ${pret.amende > 0 ? `<br><small class="text-danger">Amende: ${pret.amende}€</small>` : ''}
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="showPretDetails(${pret.id})" title="Détails">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        ${pret.statut === 'en_cours' ? `
+                            <button class="btn btn-sm btn-success me-1" onclick="retournerPretDirect(${pret.id})" title="Retourner">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-sm btn-warning" onclick="prolongerPretDirect(${pret.id})" title="Prolonger">
+                                <i class="fas fa-clock"></i>
+                            </button>
+                        ` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Fonction pour formater une date
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('fr-FR');
+        }
+
+        // Fonction pour obtenir la classe CSS du statut
+        function getStatusClass(statut) {
+            switch (statut) {
+                case 'en_cours':
+                    return 'status-en-cours';
+                case 'retourne':
+                    return 'status-retourne';
+                case 'en_retard':
+                    return 'status-en-retard';
+                default:
+                    return 'bg-secondary';
+            }
+        }
+
+        // Fonction pour obtenir le texte du statut
+        function getStatusText(statut) {
+            switch (statut) {
+                case 'en_cours':
+                    return 'En cours';
+                case 'retourne':
+                    return 'Retourné';
+                case 'en_retard':
+                    return 'En retard';
+                default:
+                    return statut;
+            }
+        }
+
+        // Fonction pour afficher les détails d'un prêt
+        async function showPretDetails(pretId) {
+            try {
+                const response = await fetch(`/api/prets/${pretId}`);
+                const pret = await response.json();
+                
+                currentPretId = pretId;
+                document.getElementById('pretModalTitle').textContent = `Détails du Prêt #${pret.id}`;
+                document.getElementById('pretModalBody').innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Informations de l'adhérent</h6>
+                            <p><strong>Nom:</strong> ${pret.adherentNom} ${pret.adherentPrenom}</p>
+                            <p><strong>ID:</strong> ${pret.adherentId}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Informations du livre</h6>
+                            <p><strong>Titre:</strong> ${pret.livreTitre}</p>
+                            <p><strong>Auteur:</strong> ${pret.livreAuteur}</p>
+                            <p><strong>Exemplaire:</strong> ${pret.exemplaireCodeBarre}</p>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Dates</h6>
+                            <p><strong>Date d'emprunt:</strong> ${formatDate(pret.dateDebut)}</p>
+                            <p><strong>Date de retour prévue:</strong> ${formatDate(pret.dateFinPrevue)}</p>
+                            <p><strong>Date de retour effective:</strong> ${pret.dateRetourEffective ? formatDate(pret.dateRetourEffective) : 'Non retourné'}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Statut</h6>
+                            <p><strong>Statut:</strong> <span class="badge ${getStatusClass(pret.statut)}">${getStatusText(pret.statut)}</span></p>
+                            <p><strong>Prolongations:</strong> ${pret.nombreProlongations}</p>
+                            <p><strong>Amende:</strong> ${pret.amende}€</p>
+                        </div>
+                    </div>
+                    ${pret.notes ? `<hr><div><h6>Notes</h6><p>${pret.notes}</p></div>` : ''}
+                `;
+                
+                // Afficher/masquer les boutons selon le statut
+                const retournerBtn = document.getElementById('retournerBtn');
+                const prolongerBtn = document.getElementById('prolongerBtn');
+                
+                if (pret.statut === 'en_cours') {
+                    retournerBtn.style.display = 'inline-block';
+                    prolongerBtn.style.display = 'inline-block';
+                } else {
+                    retournerBtn.style.display = 'none';
+                    prolongerBtn.style.display = 'none';
+                }
+                
+                const modal = new bootstrap.Modal(document.getElementById('pretModal'));
+                modal.show();
+                
+            } catch (error) {
+                console.error('Erreur lors du chargement des détails:', error);
+                alert('Erreur lors du chargement des détails du prêt');
+            }
+        }
+
+        // Fonction pour retourner un prêt directement
+        async function retournerPretDirect(pretId) {
+            if (!confirm('Voulez-vous vraiment marquer ce prêt comme retourné ?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/prets/${pretId}/retourner`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    alert('Prêt marqué comme retourné avec succès !');
+                    loadPrets(); // Recharger la liste
+                    loadStats(); // Recharger les statistiques
+                } else {
+                    const error = await response.text();
+                    alert('Erreur lors du retour: ' + error);
+                }
+            } catch (error) {
+                console.error('Erreur lors du retour:', error);
+                alert('Erreur lors du retour du prêt');
+            }
+        }
+
+        // Fonction pour prolonger un prêt directement
+        async function prolongerPretDirect(pretId) {
+            if (!confirm('Voulez-vous vraiment prolonger ce prêt ?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/prets/${pretId}/prolonger`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    alert('Prêt prolongé avec succès !');
+                    loadPrets(); // Recharger la liste
+                } else {
+                    const error = await response.text();
+                    alert('Erreur lors de la prolongation: ' + error);
+                }
+            } catch (error) {
+                console.error('Erreur lors de la prolongation:', error);
+                alert('Erreur lors de la prolongation du prêt');
+            }
+        }
+
+        // Fonction pour retourner un prêt depuis le modal
+        async function retournerPret() {
+            if (!currentPretId) return;
+            await retournerPretDirect(currentPretId);
+            bootstrap.Modal.getInstance(document.getElementById('pretModal')).hide();
+        }
+
+        // Fonction pour prolonger un prêt depuis le modal
+        async function prolongerPret() {
+            if (!currentPretId) return;
+            await prolongerPretDirect(currentPretId);
+            bootstrap.Modal.getInstance(document.getElementById('pretModal')).hide();
+        }
+
+        // Fonction pour afficher une erreur
+        function showError(message) {
+            alert(message);
+        }
+    </script>
+</body>
+</html> 

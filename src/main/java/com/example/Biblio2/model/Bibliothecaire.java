@@ -11,10 +11,6 @@ public class Bibliothecaire {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    @OneToOne
-    @JoinColumn(name = "utilisateur_id", referencedColumnName = "id")
-    private Utilisateur utilisateur;
-    
     @Column(name = "matricule", unique = true, nullable = false)
     private String matricule;
     
@@ -33,8 +29,7 @@ public class Bibliothecaire {
     // Constructeurs
     public Bibliothecaire() {}
     
-    public Bibliothecaire(Utilisateur utilisateur, String matricule, String nom, String prenom, String fonction) {
-        this.utilisateur = utilisateur;
+    public Bibliothecaire(String matricule, String nom, String prenom, String fonction) {
         this.matricule = matricule;
         this.nom = nom;
         this.prenom = prenom;
@@ -49,14 +44,6 @@ public class Bibliothecaire {
     
     public void setId(Long id) {
         this.id = id;
-    }
-    
-    public Utilisateur getUtilisateur() {
-        return utilisateur;
-    }
-    
-    public void setUtilisateur(Utilisateur utilisateur) {
-        this.utilisateur = utilisateur;
     }
     
     public String getMatricule() {

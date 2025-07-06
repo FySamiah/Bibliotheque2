@@ -1,6 +1,8 @@
 package com.example.Biblio2.repository;
 
 import com.example.Biblio2.model.Livre;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -27,6 +29,14 @@ public interface LivreRepository extends JpaRepository<Livre, Long> {
     
     @Query("SELECT l FROM Livre l WHERE l.nombreExemplaires > 0")
     List<Livre> findAvailableBooks();
+    
+    @Query("SELECT l FROM Livre l WHERE " +
+           "(:search IS NULL OR :search = '' OR (l.titre LIKE %:search% OR l.auteur LIKE %:search% OR l.isbn LIKE %:search%)) AND " +
+           "(:genre IS NULL OR :genre = '' OR l.genre = :genre)")
+    Page<Livre> findLivresWithFilters(Pageable pageable, 
+                                     @Param("search") String search, 
+                                     @Param("genre") String genre, 
+                                     @Param("disponibilite") String disponibilite);
     
     boolean existsByIsbn(String isbn);
 } 

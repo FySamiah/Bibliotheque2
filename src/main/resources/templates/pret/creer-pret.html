@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Créer un Prêt - Bibliothèque</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-book-open me-2"></i>
+                            Créer un Nouveau Prêt
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/pret/creer}" method="post" id="pretForm">
+                            <input type="hidden" name="exemplaireId" th:value="${exemplaireId}">
+                            <input type="hidden" name="adherentId" th:value="${adherentId}">
+                            
+                            <!-- Informations du livre -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Livre :</label>
+                                    <p class="form-control-plaintext" th:text="${livre.titre}"></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Auteur :</label>
+                                    <p class="form-control-plaintext" th:text="${livre.auteur}"></p>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Exemplaire :</label>
+                                    <p class="form-control-plaintext" th:text="${exemplaire.numeroExemplaire}"></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Code-barres :</label>
+                                    <p class="form-control-plaintext" th:text="${exemplaire.codeBarre}"></p>
+                                </div>
+                            </div>
+                            
+                            <!-- Informations de l'adhérent -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Adhérent :</label>
+                                    <p class="form-control-plaintext" th:text="${adherent.nom + ' ' + adherent.prenom}"></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Type :</label>
+                                    <p class="form-control-plaintext" th:text="${adherent.typeAdherent}"></p>
+                                </div>
+                            </div>
+                            
+                            <!-- Règles applicables -->
+                            <div class="alert alert-info" th:if="${regles}">
+                                <h6><i class="fas fa-info-circle me-2"></i>Règles applicables :</h6>
+                                <ul class="mb-0">
+                                    <li>Durée d'emprunt : <span th:text="${regles.dureeEmpruntJours}"></span> jours</li>
+                                    <li>Prolongations max : <span th:text="${regles.nombreProlongationsMax}"></span></li>
+                                    <li>Quota maximum : <span th:text="${regles.quotaMaximum}"></span> livres</li>
+                                    <li>Amende par jour de retard : <span th:text="${regles.amendeParJour}"></span> €</li>
+                                </ul>
+                            </div>
+                            
+                            <!-- Dates du prêt -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="dateDebut" class="form-label fw-bold">Date de début *</label>
+                                    <input type="date" class="form-control" id="dateDebut" name="dateDebut" 
+                                           th:value="${#dates.format(#dates.createNow(), 'yyyy-MM-dd')}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="dateFinPrevue" class="form-label fw-bold">Date de fin prévue *</label>
+                                    <input type="date" class="form-control" id="dateFinPrevue" name="dateFinPrevue" required>
+                                </div>
+                            </div>
+                            
+                            <!-- Type de prêt -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="typePret" class="form-label fw-bold">Type de prêt *</label>
+                                    <select class="form-select" id="typePret" name="typePret" required>
+                                        <option value="">Choisir le type...</option>
+                                        <option value="domicile">Emprunt à domicile</option>
+                                        <option value="sur_lieu">Emprunt sur place</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="notes" class="form-label">Notes (optionnel)</label>
+                                    <textarea class="form-control" id="notes" name="notes" rows="2" 
+                                              placeholder="Notes supplémentaires..."></textarea>
+                                </div>
+                            </div>
+                            
+                            <!-- Boutons -->
+                            <div class="d-flex justify-content-between">
+                                <a th:href="@{/adherent/livres}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Retour
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Créer le prêt
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Calculer automatiquement la date de fin prévue
+        document.getElementById('dateDebut').addEventListener('change', function() {
+            const dateDebut = new Date(this.value);
+            const dureeJours = [[${regles?.dureeEmpruntJours ?: 14}]];
+            
+            const dateFin = new Date(dateDebut);
+            dateFin.setDate(dateFin.getDate() + dureeJours);
+            
+            document.getElementById('dateFinPrevue').value = dateFin.toISOString().split('T')[0];
+        });
+        
+        // Validation du formulaire
+        document.getElementById('pretForm').addEventListener('submit', function(e) {
+            const dateDebut = new Date(document.getElementById('dateDebut').value);
+            const dateFin = new Date(document.getElementById('dateFinPrevue').value);
+            const typePret = document.getElementById('typePret').value;
+            
+            if (!typePret) {
+                e.preventDefault();
+                alert('Veuillez sélectionner un type de prêt.');
+                return;
+            }
+            
+            if (dateFin <= dateDebut) {
+                e.preventDefault();
+                alert('La date de fin doit être postérieure à la date de début.');
+                return;
+            }
+        });
+    </script>
+</body>
+</html> 

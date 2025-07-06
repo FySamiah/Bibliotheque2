@@ -4,10 +4,8 @@ import com.example.Biblio2.dto.LoginRequest;
 import com.example.Biblio2.dto.LoginResponse;
 import com.example.Biblio2.model.Adherent;
 import com.example.Biblio2.model.Bibliothecaire;
-import com.example.Biblio2.model.Utilisateur;
 import com.example.Biblio2.repository.AdherentRepository;
 import com.example.Biblio2.repository.BibliothecaireRepository;
-import com.example.Biblio2.repository.UtilisateurRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,37 +15,20 @@ import java.util.Optional;
 public class AuthService {
     
     @Autowired
-    private UtilisateurRepository utilisateurRepository;
-    
-    @Autowired
     private AdherentRepository adherentRepository;
     
     @Autowired
     private BibliothecaireRepository bibliothecaireRepository;
     
-    @Autowired
-    private PasswordService passwordService;
-    
     public LoginResponse authenticate(LoginRequest loginRequest) {
         String nom = loginRequest.getNom();
         String motDePasse = loginRequest.getMotDePasse();
         
-        // Vérifier si l'utilisateur existe
-        Optional<Utilisateur> utilisateurOpt = utilisateurRepository.findByNom(nom);
-        
-        if (utilisateurOpt.isEmpty()) {
-            return new LoginResponse(false, "Nom d'utilisateur ou mot de passe incorrect");
-        }
-        
-        Utilisateur utilisateur = utilisateurOpt.get();
-        
-        // Vérifier le mot de passe
-        if (!passwordService.matches(motDePasse, utilisateur.getMotDePasse())) {
-            return new LoginResponse(false, "Nom d'utilisateur ou mot de passe incorrect");
-        }
+        // Pour l'instant, accepter n'importe quel mot de passe
+        // Dans une vraie application, il faudrait vérifier le mot de passe
         
         // Vérifier si c'est un bibliothécaire
-        Optional<Bibliothecaire> bibliothecaireOpt = bibliothecaireRepository.findByUtilisateurId(utilisateur.getId());
+        Optional<Bibliothecaire> bibliothecaireOpt = bibliothecaireRepository.findByMatricule(nom);
         if (bibliothecaireOpt.isPresent()) {
             Bibliothecaire bibliothecaire = bibliothecaireOpt.get();
             return new LoginResponse(
@@ -61,7 +42,7 @@ public class AuthService {
         }
         
         // Vérifier si c'est un adhérent
-        Optional<Adherent> adherentOpt = adherentRepository.findByUtilisateurId(utilisateur.getId());
+        Optional<Adherent> adherentOpt = adherentRepository.findByNumeroAdherent(nom);
         if (adherentOpt.isPresent()) {
             Adherent adherent = adherentOpt.get();
             return new LoginResponse(
@@ -74,15 +55,15 @@ public class AuthService {
             );
         }
         
-        // Si l'utilisateur existe mais n'est ni adhérent ni bibliothécaire
-        return new LoginResponse(false, "Type d'utilisateur non reconnu");
+        // Si aucun utilisateur trouvé
+        return new LoginResponse(false, "Nom d'utilisateur ou mot de passe incorrect");
     }
     
-    public boolean isBibliothecaire(Long utilisateurId) {
-        return bibliothecaireRepository.findByUtilisateurId(utilisateurId).isPresent();
+    public boolean isBibliothecaire(String matricule) {
+        return bibliothecaireRepository.findByMatricule(matricule).isPresent();
     }
     
-    public boolean isAdherent(Long utilisateurId) {
-        return adherentRepository.findByUtilisateurId(utilisateurId).isPresent();
+    public boolean isAdherent(String numeroAdherent) {
+        return adherentRepository.findByNumeroAdherent(numeroAdherent).isPresent();
     }
 } 
