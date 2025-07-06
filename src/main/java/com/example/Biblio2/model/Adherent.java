@@ -36,6 +36,15 @@ public class Adherent {
     @Column(name = "statut")
     private String statut;
     
+    @Column(name = "type_adherent")
+    private String typeAdherent; // etudiant, professionnel, anonyme
+    
+    @Column(name = "quota_maximum")
+    private Integer quotaMaximum;
+    
+    @Column(name = "quota_actuel")
+    private Integer quotaActuel;
+    
     // Constructeurs
     public Adherent() {}
     
@@ -46,6 +55,9 @@ public class Adherent {
         this.prenom = prenom;
         this.dateInscription = LocalDate.now();
         this.statut = "actif";
+        this.typeAdherent = "anonyme";
+        this.quotaMaximum = 3;
+        this.quotaActuel = 0;
     }
     
     // Getters et Setters
@@ -119,5 +131,29 @@ public class Adherent {
     
     public void setStatut(String statut) {
         this.statut = statut;
+    }
+    
+    public String getTypeAdherent() {
+        return typeAdherent;
+    }
+    
+    public void setTypeAdherent(String typeAdherent) {
+        this.typeAdherent = typeAdherent;
+    }
+    
+    public Integer getQuotaMaximum() {
+        return quotaMaximum;
+    }
+    
+    public void setQuotaMaximum(Integer quotaMaximum) {
+        this.quotaMaximum = quotaMaximum;
+    }
+    
+    public Integer getQuotaActuel() {
+        return quotaActuel;
+    }
+    
+    public void setQuotaActuel(Integer quotaActuel) {
+        this.quotaActuel = quotaActuel;
     }
 } 

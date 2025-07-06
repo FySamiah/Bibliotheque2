@@ -23,9 +23,15 @@ CREATE TABLE IF NOT EXISTS adherents (
     adresse TEXT,
     telephone VARCHAR(20),
     date_inscription DATE DEFAULT CURRENT_DATE,
-    statut VARCHAR(20) DEFAULT 'actif'
+    statut VARCHAR(20) DEFAULT 'actif',
+    type_adherent VARCHAR(50) DEFAULT 'anonyme',
+    quota_maximum INTEGER DEFAULT 3 CHECK (quota_maximum > 0),
+    quota_actuel INTEGER DEFAULT 0 CHECK (quota_actuel >= 0)
 );
-
+-- Ajouter les nouvelles colonnes à la table adherents existante
+ALTER TABLE adherents ADD COLUMN IF NOT EXISTS type_adherent VARCHAR(50) DEFAULT 'anonyme';
+ALTER TABLE adherents ADD COLUMN IF NOT EXISTS quota_maximum INTEGER DEFAULT 3 CHECK (quota_maximum > 0);
+ALTER TABLE adherents ADD COLUMN IF NOT EXISTS quota_actuel INTEGER DEFAULT 0 CHECK (quota_actuel >= 0);
 -- Table des bibliothécaires (admins)
 CREATE TABLE IF NOT EXISTS bibliothecaires (
     id SERIAL PRIMARY KEY,
@@ -78,6 +84,18 @@ CREATE TABLE IF NOT EXISTS exemplaires (
     notes TEXT
 );
 
+-- Table des règles par type d'adhérent
+CREATE TABLE IF NOT EXISTS regles_adherents (
+    id SERIAL PRIMARY KEY,
+    type_adherent VARCHAR(50) UNIQUE NOT NULL,
+    quota_maximum INTEGER NOT NULL CHECK (quota_maximum > 0),
+    duree_emprunt_jours INTEGER NOT NULL CHECK (duree_emprunt_jours > 0),
+    duree_prolongation_jours INTEGER DEFAULT 7 CHECK (duree_prolongation_jours > 0),
+    nombre_prolongations_max INTEGER DEFAULT 2 CHECK (nombre_prolongations_max >= 0),
+    amende_par_jour_retard DECIMAL(5,2) DEFAULT 0.50 CHECK (amende_par_jour_retard >= 0),
+    actif BOOLEAN DEFAULT true
+);
+
 -- Insertion de données de test
 INSERT INTO utilisateurs (nom, mot_de_passe, email) VALUES
 ('admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa', 'admin@bibliotheque.com'),
@@ -87,9 +105,9 @@ INSERT INTO utilisateurs (nom, mot_de_passe, email) VALUES
 INSERT INTO bibliothecaires (utilisateur_id, matricule, nom, prenom, fonction) VALUES
 (1, 'BIB001', 'Dupont', 'Marie', 'Bibliothécaire en chef');
 
-INSERT INTO adherents (utilisateur_id, numero_adherent, nom, prenom, adresse, telephone) VALUES
-(2, 'ADH001', 'Martin', 'Jean', '123 Rue de la Paix, Paris', '0123456789'),
-(3, 'ADH002', 'Bernard', 'Sophie', '456 Avenue des Champs, Lyon', '0987654321');
+INSERT INTO adherents (utilisateur_id, numero_adherent, nom, prenom, adresse, telephone, type_adherent, quota_maximum, quota_actuel) VALUES
+(2, 'ADH001', 'Martin', 'Jean', '123 Rue de la Paix, Paris', '0123456789', 'etudiant', 5, 0),
+(3, 'ADH002', 'Bernard', 'Sophie', '456 Avenue des Champs, Lyon', '0987654321', 'professionnel', 8, 0);
 
 -- Insertion de données de test pour les livres
 INSERT INTO livres (titre, auteur, isbn, annee_publication, nombre_exemplaires, age_minimum, genre, editeur, langue) VALUES
