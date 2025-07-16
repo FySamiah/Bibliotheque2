@@ -120,6 +120,64 @@ public class PretWebController {
         }
     }
 
+    @GetMapping("/retour")
+    public String afficherFormulaireRetourPret(HttpSession session, Model model) {
+        String numeroAdherent = (String) session.getAttribute("numeroAdherent");
+        if (numeroAdherent == null) {
+            return "redirect:/login";
+        }
+        var adherentOpt = adherentService.getAdherentByNumero(numeroAdherent);
+        if (adherentOpt.isEmpty()) {
+            return "redirect:/login";
+        }
+        var adherent = adherentOpt.get();
+        // Récupérer les prêts en cours de l'adhérent
+        var pretsEnCours = pretService.getPretsEnCoursByAdherent(adherent.getId());
+        model.addAttribute("pretsEnCours", pretsEnCours);
+        return "pret/retour-pret";
+    }
+
+    @PostMapping("/retour")
+    public String enregistrerRetourPret(@RequestParam Long pretId, RedirectAttributes redirectAttributes) {
+        try {
+            pretService.retournerPret(pretId);
+            redirectAttributes.addFlashAttribute("success", "Retour enregistré avec succès !");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Erreur lors du retour : " + e.getMessage());
+        }
+        return "redirect:/pret/retour";
+    }
+
+    @GetMapping("/demande-prolongement")
+    public String afficherFormulaireDemandeProlongement(HttpSession session, Model model) {
+        String numeroAdherent = (String) session.getAttribute("numeroAdherent");
+        if (numeroAdherent == null) {
+            return "redirect:/login";
+        }
+        var adherentOpt = adherentService.getAdherentByNumero(numeroAdherent);
+        if (adherentOpt.isEmpty()) {
+            return "redirect:/login";
+        }
+        var adherent = adherentOpt.get();
+        // Récupérer les prêts en cours prolongeables (nombreProlongations < max)
+        var pretsEnCours = pretService.getPretsEnCoursByAdherent(adherent.getId());
+        model.addAttribute("pretsEnCours", pretsEnCours);
+        return "pret/demande-prolongement";
+    }
+
+    @PostMapping("/demande-prolongement")
+    public String enregistrerDemandeProlongement(@RequestParam Long pretId,
+                                                 @RequestParam String nouvelleDateFin,
+                                                 RedirectAttributes redirectAttributes) {
+        try {
+            pretService.demanderProlongement(pretId, nouvelleDateFin);
+            redirectAttributes.addFlashAttribute("success", "Demande de prolongement envoyée !");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Erreur lors de la demande : " + e.getMessage());
+        }
+        return "redirect:/pret/demande-prolongement";
+    }
+
     // Méthode utilitaire pour convertir Adherent en AdherentDTO
     private AdherentDTO convertToDTO(com.example.Biblio2.model.Adherent adherent) {
         AdherentDTO dto = new AdherentDTO();

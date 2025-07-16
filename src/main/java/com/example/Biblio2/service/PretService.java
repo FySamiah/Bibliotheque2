@@ -178,6 +178,35 @@ public class PretService {
         return pretRepository.save(pret);
     }
     
+    // Demander un prolongement de prêt
+    public void demanderProlongement(Long pretId, String nouvelleDateFinStr) {
+        Optional<Pret> pretOpt = pretRepository.findById(pretId);
+        if (pretOpt.isEmpty()) {
+            throw new RuntimeException("Prêt non trouvé");
+        }
+        Pret pret = pretOpt.get();
+        if (!"en_cours".equals(pret.getStatut())) {
+            throw new RuntimeException("Ce prêt n'est pas en cours");
+        }
+        // Vérifier qu'il n'a pas déjà été prolongé
+        RegleAdherentDTO regle = regleAdherentService.getReglesByType(pret.getAdherent().getTypeAdherent());
+        if (pret.getNombreProlongations() >= regle.getNombreProlongationsMax()) {
+            throw new RuntimeException("Ce prêt a déjà été prolongé au maximum");
+        }
+        // Vérifier la nouvelle date
+        LocalDate nouvelleDateFin = LocalDate.parse(nouvelleDateFinStr);
+        if (!nouvelleDateFin.isAfter(LocalDate.now())) {
+            throw new RuntimeException("La nouvelle date de rendu doit être postérieure à aujourd'hui");
+        }
+        if (!nouvelleDateFin.isAfter(pret.getDateFinPrevue())) {
+            throw new RuntimeException("La nouvelle date de rendu doit être postérieure à la date de fin prévue actuelle");
+        }
+        // Enregistrer la demande (ici, on peut utiliser un champ statut ou une table dédiée)
+        pret.setStatut("prolongation_en_attente");
+        pret.setDateFinPrevue(nouvelleDateFin); // On peut aussi stocker la date demandée dans un champ séparé si besoin
+        pretRepository.save(pret);
+    }
+    
     // Validation des données de base
     private void validatePretData(PretDTO pretDTO) {
         if (pretDTO.getDateDebut() == null) {
