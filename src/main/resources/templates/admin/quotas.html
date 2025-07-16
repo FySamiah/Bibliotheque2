@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Liste des quotas</title>
+</head>
+<body>
+<h1>Liste des quotas par adhérent</h1>
+<table border="1">
+    <thead>
+    <tr>
+        <th>Adhérent</th>
+        <th>Livres empruntés</th>
+        <th>Jours prêt</th>
+        <th>Réservations</th>
+        <th>Prolongements</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="quota : ${quotas}">
+        <td th:text="${quota.adherentId}"></td>
+        <td th:text="${quota.livresEmpruntes}"></td>
+        <td th:text="${quota.joursPret}"></td>
+        <td th:text="${quota.reservationLivres}"></td>
+        <td th:text="${quota.prolongementPret}"></td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html> 

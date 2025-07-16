@@ -31,51 +31,32 @@ public class AuthService {
     public LoginResponse authenticate(LoginRequest loginRequest) {
         String nom = loginRequest.getNom();
         String motDePasse = loginRequest.getMotDePasse();
-        
-        // Vérifier si l'utilisateur existe
-        Optional<Utilisateur> utilisateurOpt = utilisateurRepository.findByNom(nom);
-        
-        if (utilisateurOpt.isEmpty()) {
-            return new LoginResponse(false, "Nom d'utilisateur ou mot de passe incorrect");
-        }
-        
-        Utilisateur utilisateur = utilisateurOpt.get();
-        
-        // Vérifier le mot de passe
-        if (!passwordService.matches(motDePasse, utilisateur.getMotDePasse())) {
-            return new LoginResponse(false, "Nom d'utilisateur ou mot de passe incorrect");
-        }
-        
-        // Vérifier si c'est un bibliothécaire
-        Optional<Bibliothecaire> bibliothecaireOpt = bibliothecaireRepository.findByUtilisateurId(utilisateur.getId());
-        if (bibliothecaireOpt.isPresent()) {
-            Bibliothecaire bibliothecaire = bibliothecaireOpt.get();
+
+        // Authentification statique pour le développement
+        if ("admin".equals(nom) && "admin".equals(motDePasse)) {
             return new LoginResponse(
                 true,
                 "Connexion réussie - Bibliothécaire",
                 "BIBLIOTHECAIRE",
-                bibliothecaire.getNom(),
-                bibliothecaire.getPrenom(),
-                bibliothecaire.getMatricule()
+                "Admin",
+                "Test",
+                "admin"
             );
         }
-        
-        // Vérifier si c'est un adhérent
-        Optional<Adherent> adherentOpt = adherentRepository.findByUtilisateurId(utilisateur.getId());
-        if (adherentOpt.isPresent()) {
-            Adherent adherent = adherentOpt.get();
+
+        // Accès statique pour un adhérent de test
+        if ("adherent".equals(nom) && "adherent".equals(motDePasse)) {
             return new LoginResponse(
                 true,
                 "Connexion réussie - Adhérent",
                 "ADHERENT",
-                adherent.getNom(),
-                adherent.getPrenom(),
-                adherent.getNumeroAdherent()
+                "Adhérent",
+                "Test",
+                "adherent1"
             );
         }
-        
-        // Si l'utilisateur existe mais n'est ni adhérent ni bibliothécaire
-        return new LoginResponse(false, "Type d'utilisateur non reconnu");
+
+        return new LoginResponse(false, "Nom d'utilisateur ou mot de passe incorrect");
     }
     
     public boolean isBibliothecaire(Long utilisateurId) {

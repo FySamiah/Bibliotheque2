@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Adhérent</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-4">
+    <h1>Dashboard Adhérent</h1>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <div th:if="${adherent}">
+        <h3>Bienvenue <span th:text="${adherent.prenom}"></span> <span th:text="${adherent.nom}"></span> (<span th:text="${adherent.numeroAdherent}"></span>)</h3>
+        <hr>
+        <h4>Abonnement</h4>
+        <div th:if="${abonnement}">
+            <p>Début : <span th:text="${abonnement.dateDebut}"></span></p>
+            <p>Fin : <span th:text="${abonnement.dateFin}"></span></p>
+            <p>Validité : <span th:text="${abonnement.validiteAbonnement}"></span></p>
+        </div>
+        <div th:if="${abonnement == null}">
+            <p class="text-danger">Aucun abonnement trouvé.</p>
+        </div>
+        <hr>
+        <h4>Réservations</h4>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Livre</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="r : ${reservations}">
+                    <td th:text="${r.livre.titre}"></td>
+                    <td th:text="${r.dateReservation}"></td>
+                    <td th:text="${r.statut}"></td>
+                </tr>
+            </tbody>
+        </table>
+        <hr>
+        <h4>Emprunts</h4>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Exemplaire</th>
+                    <th>Date début</th>
+                    <th>Date fin prévue</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="p : ${prets}">
+                    <td th:text="${p.exemplaire.numeroExemplaire}"></td>
+                    <td th:text="${p.dateDebut}"></td>
+                    <td th:text="${p.dateFinPrevue}"></td>
+                    <td th:text="${p.statut}"></td>
+                </tr>
+            </tbody>
+        </table>
+        <hr>
+        <h4>Pénalités</h4>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Date début</th>
+                    <th>Date fin</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="pen : ${penalites}">
+                    <td th:text="${pen.dateDebut}"></td>
+                    <td th:text="${pen.dateFin}"></td>
+                    <td th:text="${pen.statut}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <a href="/login" class="btn btn-secondary mt-3">Déconnexion</a>
+</div>
+</body>
+</html> 

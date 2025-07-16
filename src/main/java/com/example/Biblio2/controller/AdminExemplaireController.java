@@ -36,33 +36,12 @@ public class AdminExemplaireController {
     // Page principale de gestion des exemplaires
     @GetMapping
     public String exemplairesPage(HttpSession session, Model model) {
-        // Vérifier si l'utilisateur est connecté et est admin
-        String nomUtilisateur = (String) session.getAttribute("nomUtilisateur");
-        if (nomUtilisateur == null) {
-            return "redirect:/login?error=unauthorized";
-        }
-        
-        // Vérifier si c'est un bibliothécaire
-        Optional<Utilisateur> utilisateur = utilisateurRepository.findByNom(nomUtilisateur);
-        if (utilisateur.isEmpty() || !bibliothecaireRepository.findByUtilisateurId(utilisateur.get().getId()).isPresent()) {
-            return "redirect:/login?error=unauthorized";
-        }
-        
-        // Ajouter les informations du bibliothécaire au modèle
-        Optional<Bibliothecaire> bibliothecaire = bibliothecaireRepository.findByUtilisateurId(utilisateur.get().getId());
-        if (bibliothecaire.isPresent()) {
-            model.addAttribute("bibliothecaire", bibliothecaire.get());
-            model.addAttribute("username", bibliothecaire.get().getPrenom() + " " + bibliothecaire.get().getNom());
-        }
-        
-        // Récupérer tous les exemplaires
+        // SUPPRESSION DU CONTROLE D'ACCES POUR DEV
+        model.addAttribute("username", "Admin Test");
         List<ExemplaireDTO> exemplaires = exemplaireService.getAllExemplaires();
         model.addAttribute("exemplaires", exemplaires);
-        
-        // Récupérer tous les livres pour le formulaire d'ajout
         List<LivreResponseDTO> livres = livreService.getAllLivres();
         model.addAttribute("livres", livres);
-        
         return "admin/exemplaires";
     }
     

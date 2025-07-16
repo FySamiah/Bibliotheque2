@@ -34,44 +34,16 @@ public class AdminAuthController {
     // Page dashboard admin (protégée)
     @GetMapping("/dashboard")
     public String dashboard(HttpSession session, Model model) {
-        String nomUtilisateur = (String) session.getAttribute("nomUtilisateur");
-        
-        if (nomUtilisateur == null || !isBibliothecaire(nomUtilisateur)) {
-            return "redirect:/login?error=unauthorized";
-        }
-        
-        // Ajouter les informations du bibliothécaire au modèle
-        Optional<Utilisateur> utilisateur = utilisateurRepository.findByNom(nomUtilisateur);
-        if (utilisateur.isPresent()) {
-            Optional<Bibliothecaire> bibliothecaire = bibliothecaireRepository.findByUtilisateurId(utilisateur.get().getId());
-            if (bibliothecaire.isPresent()) {
-                model.addAttribute("bibliothecaire", bibliothecaire.get());
-                model.addAttribute("username", bibliothecaire.get().getPrenom() + " " + bibliothecaire.get().getNom());
-            }
-        }
-        
+        // SUPPRESSION DU CONTROLE D'ACCES POUR DEV
+        model.addAttribute("username", "Admin Test");
         return "admin/dashboard";
     }
     
     // Page de gestion des livres (protégée)
     @GetMapping("/livres")
     public String gestionLivres(HttpSession session, Model model) {
-        String nomUtilisateur = (String) session.getAttribute("nomUtilisateur");
-        
-        if (nomUtilisateur == null || !isBibliothecaire(nomUtilisateur)) {
-            return "redirect:/login?error=unauthorized";
-        }
-        
-        // Ajouter les informations du bibliothécaire au modèle
-        Optional<Utilisateur> utilisateur = utilisateurRepository.findByNom(nomUtilisateur);
-        if (utilisateur.isPresent()) {
-            Optional<Bibliothecaire> bibliothecaire = bibliothecaireRepository.findByUtilisateurId(utilisateur.get().getId());
-            if (bibliothecaire.isPresent()) {
-                model.addAttribute("bibliothecaire", bibliothecaire.get());
-                model.addAttribute("username", bibliothecaire.get().getPrenom() + " " + bibliothecaire.get().getNom());
-            }
-        }
-        
+        // SUPPRESSION DU CONTROLE D'ACCES POUR DEV
+        model.addAttribute("username", "Admin Test");
         return "admin/livres";
     }
     

@@ -15,6 +15,8 @@ public interface BibliothecaireRepository extends JpaRepository<Bibliothecaire, 
     
     Optional<Bibliothecaire> findByMatricule(String matricule);
     
+    Optional<Bibliothecaire> findByNom(String nom);
+    
     @Query("SELECT b FROM Bibliothecaire b WHERE b.utilisateur.id = :utilisateurId")
     Optional<Bibliothecaire> findByUtilisateurIdQuery(@Param("utilisateurId") Long utilisateurId);
 } 
