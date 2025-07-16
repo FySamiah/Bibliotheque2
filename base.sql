@@ -1,4 +1,5 @@
--- Création de la base de données
+DROP DATABASE bibliotheque;
+
 CREATE DATABASE IF NOT EXISTS bibliotheque;
 
 -- Connexion à la base de données
@@ -70,75 +71,150 @@ CREATE TABLE IF NOT EXISTS exemplaires (
     notes TEXT
 );
 
--- Table des règles par type d'adhérent
-CREATE TABLE IF NOT EXISTS regles_adherents (
+-- Table des réservations
+CREATE TABLE IF NOT EXISTS reservation (
     id SERIAL PRIMARY KEY,
-    type_adherent VARCHAR(50) NOT NULL UNIQUE,
-    duree_emprunt_jours INTEGER NOT NULL DEFAULT 14,
-    nombre_prolongations_max INTEGER NOT NULL DEFAULT 2,
-    duree_prolongation_jours INTEGER NOT NULL DEFAULT 7,
-    amende_par_jour DECIMAL(10,2) NOT NULL DEFAULT 0.50,
-    quota_maximum INTEGER NOT NULL DEFAULT 5
+    adherent_id INTEGER NOT NULL REFERENCES adherents(id),
+    livre_id INTEGER NOT NULL REFERENCES livres(id),
+    date_reservation DATE NOT NULL DEFAULT CURRENT_DATE,
+    statut VARCHAR(30) NOT NULL DEFAULT 'en_attente', -- en_attente, validee, annulee, expiree
+    motif_annulation VARCHAR(255),
+    date_validation DATE,
+    date_annulation DATE
 );
 
--- Table des prêts
-CREATE TABLE IF NOT EXISTS prets (
+-- Table des statuts de réservation (historique)
+CREATE TABLE IF NOT EXISTS reservation_statut (
     id SERIAL PRIMARY KEY,
-    adherent_id INTEGER REFERENCES adherents(id) ON DELETE CASCADE,
-    exemplaire_id INTEGER REFERENCES exemplaires(id) ON DELETE CASCADE,
+    reservation_id INTEGER NOT NULL REFERENCES reservation(id) ON DELETE CASCADE,
+    statut VARCHAR(30) NOT NULL, -- en_attente, validee, annulee, expiree
+    date_statut TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    motif VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS pret (
+    id SERIAL PRIMARY KEY,
+    adherent_id INTEGER NOT NULL REFERENCES adherents(id),
+    exemplaire_id INTEGER NOT NULL REFERENCES exemplaires(id),
     date_debut DATE NOT NULL,
     date_fin_prevue DATE NOT NULL,
     date_retour_effective DATE,
-    type_pret VARCHAR(20) NOT NULL CHECK (type_pret IN ('domicile', 'sur_lieu')),
-    statut VARCHAR(20) NOT NULL DEFAULT 'en_cours' CHECK (statut IN ('en_cours', 'retourne', 'en_retard')),
-    nombre_prolongations INTEGER DEFAULT 0 CHECK (nombre_prolongations >= 0),
-    amende DECIMAL(10,2) DEFAULT 0.0 CHECK (amende >= 0),
-    date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    notes TEXT
+    type_pret VARCHAR(30) NOT NULL, -- domicile, sur_lieu, etc.
+    statut VARCHAR(30) NOT NULL DEFAULT 'en_cours', -- en_cours, retourne, en_retard, etc.
+    nombre_prolongations INTEGER DEFAULT 0,
+    amende DECIMAL(10,2) DEFAULT 0,
+    notes TEXT,
+    reservation_id INTEGER REFERENCES reservation(id),
+    date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Insertion de données de test pour les bibliothécaires
-INSERT INTO bibliothecaires (matricule, nom, prenom, fonction) VALUES
-('BIB001', 'Dupont', 'Marie', 'Bibliothécaire en chef'),
-('BIB002', 'Martin', 'Pierre', 'Bibliothécaire');
+CREATE TABLE IF NOT EXISTS penalites (
+    adherent_id VARCHAR(20), -- numéro d'adhérent
+    nb_jours_penalite INTEGER
+);
 
--- Insertion de données de test pour les adhérents
-INSERT INTO adherents (numero_adherent, nom, prenom, type_adherent, adresse, telephone) VALUES
-('ADH001', 'Martin', 'Jean', 'etudiant', '123 Rue de la Paix, Paris', '0123456789'),
-('ADH002', 'Bernard', 'Sophie', 'professionnel', '456 Avenue des Champs, Lyon', '0987654321'),
-('ADH003', 'Dubois', 'Paul', 'etudiant', '789 Boulevard Central, Marseille', '0555666777');
+CREATE TABLE IF NOT EXISTS penalite_historique (
+    id SERIAL PRIMARY KEY,
+    adherent_id VARCHAR(20) REFERENCES adherents(numero_adherent),
+    date_debut DATE NOT NULL,
+    date_fin DATE NOT NULL,
+    pret_id INTEGER REFERENCES pret(id),
+    statut VARCHAR(20) DEFAULT 'active' -- active, terminee
+);
 
--- Insertion de données de test pour les livres
-INSERT INTO livres (titre, auteur, isbn, annee_publication, nombre_exemplaires, age_minimum, genre, editeur, langue) VALUES
-('Le Petit Prince', 'Antoine de Saint-Exupéry', '978-2-07-040850-4', 1943, 3, 8, 'Conte philosophique', 'Gallimard', 'Français'),
-('1984', 'George Orwell', '978-2-07-036822-8', 1949, 2, 16, 'Science-fiction', 'Gallimard', 'Français'),
-('Harry Potter à l''école des sorciers', 'J.K. Rowling', '978-2-07-054127-0', 1997, 4, 10, 'Fantasy', 'Gallimard', 'Français');
+CREATE TABLE IF NOT EXISTS abonnements (
+    id SERIAL PRIMARY KEY,
+    adherent_id VARCHAR(20) REFERENCES adherents(numero_adherent),
+    date_debut DATE NOT NULL,
+    date_fin DATE NOT NULL,
+    validite_abonnement VARCHAR(5) -- 'OK' ou 'KO'
+);
 
--- Insertion des descriptions pour les livres
-INSERT INTO descriptions (livre_id, resume, nombre_pages, format, prix, disponibilite) VALUES
-(1, 'Un aviateur rencontre un petit prince venu d''une autre planète...', 96, 'Broché', 6.50, 'Disponible'),
-(2, 'Dans un monde totalitaire, Winston Smith travaille au ministère de la Vérité...', 376, 'Poche', 8.90, 'Disponible'),
-(3, 'Harry Potter découvre qu''il est un sorcier et part pour Poudlard...', 320, 'Relié', 24.90, 'Disponible');
+CREATE TABLE IF NOT EXISTS quota (
+    adherent_id VARCHAR(20) PRIMARY KEY,
+    livres_empruntes INTEGER,
+    jours_pret INTEGER,
+    reservation_livres INTEGER,
+    prolongement_pret INTEGER
+);
 
--- Insertion d'exemplaires pour les livres
-INSERT INTO exemplaires (livre_id, numero_exemplaire, code_barre, etat, localisation, statut) VALUES
--- Exemplaires pour Le Petit Prince
-(1, '978-2-07-040850-4-001', '9782070408504001', 'Neuf', 'Rayon Jeunesse', 'disponible'),
-(1, '978-2-07-040850-4-002', '9782070408504002', 'Bon', 'Rayon Jeunesse', 'disponible'),
-(1, '978-2-07-040850-4-003', '9782070408504003', 'Bon', 'Rayon Jeunesse', 'disponible'),
+INSERT INTO quota (adherent_id, livres_empruntes, jours_pret, reservation_livres, prolongement_pret) VALUES
+('ETU001', 2, 7, 1, 3),
+('ETU002', 2, 7, 1, 3),
+('ETU003', 2, 7, 1, 3),
+('ENS001', 3, 9, 2, 5),
+('ENS002', 3, 9, 2, 5),
+('ENS003', 3, 9, 2, 5),
+('PROF001', 4, 12, 3, 7),
+('PROF002', 4, 12, 3, 7);
 
--- Exemplaires pour 1984
-(2, '978-2-07-036822-8-001', '9782070368228001', 'Neuf', 'Rayon Littérature', 'disponible'),
-(2, '978-2-07-036822-8-002', '9782070368228002', 'Bon', 'Rayon Littérature', 'disponible'),
+-- Ajouter un admin avec matricule 'admin'
+INSERT INTO bibliothecaires (matricule, nom, prenom, fonction) VALUES ('admin', 'Admin', 'Test', 'Administrateur');
 
--- Exemplaires pour Harry Potter
-(3, '978-2-07-054127-0-001', '9782070541270001', 'Neuf', 'Rayon Jeunesse', 'disponible'),
-(3, '978-2-07-054127-0-002', '9782070541270002', 'Neuf', 'Rayon Jeunesse', 'disponible'),
-(3, '978-2-07-054127-0-003', '9782070541270003', 'Bon', 'Rayon Jeunesse', 'disponible'),
-(3, '978-2-07-054127-0-004', '9782070541270004', 'Bon', 'Rayon Jeunesse', 'disponible');
+-- Ajouter un adhérent avec numero_adherent 'adherent1'
+INSERT INTO adherents (numero_adherent, nom, prenom, type_adherent, statut) VALUES ('adherent1', 'Adhérent', 'Test', 'etudiant', 'actif');
 
--- Insertion des règles par type d'adhérent
-INSERT INTO regles_adherents (type_adherent, duree_emprunt_jours, nombre_prolongations_max, duree_prolongation_jours, amende_par_jour, quota_maximum) VALUES
-('etudiant', 21, 2, 7, 0.50, 5),
-('professionnel', 30, 3, 14, 1.00, 10),
-('anonyme', 14, 1, 7, 0.25, 3);
+-- Insertion de données de test
+INSERT INTO adherents (numero_adherent, nom, prenom, type_adherent, statut)
+VALUES
+('ETU001', 'Bensaid', 'Amine', 'etudiant', 'actif'),
+('ETU002', 'El Khatabi', 'Sarah', 'etudiant', 'actif'),
+('ETU003', 'Moujahid', 'Youssef', 'etudiant', 'actif'),
+('ENS001', 'Benali', 'Nadia', 'enseignant', 'actif'),
+('ENS002', 'Haddadi', 'Karim', 'enseignant', 'actif'),
+('ENS003', 'Touhami', 'Salima', 'enseignant', 'actif'),
+('PROF001', 'El Mansouri', 'Rachid', 'professionnel', 'actif'),
+('PROF002', 'Zerouali', 'Amina', 'professionnel', 'actif');
+
+INSERT INTO livres (titre, auteur, isbn, genre, langue) VALUES
+('Les Miserables', 'Victor Hugo', '9782070409189', 'Litterature classique', 'Francais'),
+('LEtranger', 'Albert Camus', '9782070360022', 'Philosophie', 'Francais'),
+('Harry Potter a lecole des sorciers', 'J.K. Rowling', '9782070643026', 'Jeunesse / Fantastique', 'Francais');
+
+
+-- Ajoute les exemplaires (en supposant que les IDs de livres sont 1, 2, 3)
+INSERT INTO exemplaires (livre_id, numero_exemplaire, code_barre, statut) VALUES
+(1, 'MIS001', 'CB-MIS001', 'disponible'),
+(1, 'MIS002', 'CB-MIS002', 'disponible'),
+(1, 'MIS003', 'CB-MIS003', 'disponible'),
+(2, 'ETR001', 'CB-ETR001', 'disponible'),
+(2, 'ETR002', 'CB-ETR002', 'disponible'),
+(3, 'HAR001', 'CB-HAR001', 'disponible');
+
+
+CREATE TABLE IF NOT EXISTS jours_feries (date_ferie DATE PRIMARY KEY);
+INSERT INTO jours_feries (date_ferie) VALUES
+('2025-07-13'), ('2025-07-20'), ('2025-07-27'), ('2025-08-03'), ('2025-08-10'), ('2025-08-17'), ('2025-07-26'), ('2025-07-19');
+
+CREATE TABLE IF NOT EXISTS penalites (adherent_id VARCHAR(20), nb_jours_penalite INTEGER);
+INSERT INTO penalites (adherent_id, nb_jours_penalite) VALUES
+('ETU001', 10), ('ETU002', 10), ('ETU003', 10), ('ENS001', 8), ('ENS002', 8), ('ENS003', 8), ('PROF001', 8), ('PROF002', 8);
+
+INSERT INTO penalites (adherent_id, nb_jours_penalite) VALUES
+('ETU001', 10),
+('ETU002', 10),
+('ETU003', 10),
+('ENS001', 9),
+('ENS002', 9),
+('ENS003', 9),
+('PROF001', 8),
+('PROF002', 8);
+
+INSERT INTO abonnements (adherent_id, date_debut, date_fin, validite_abonnement) VALUES
+('ETU001', '2025-02-01', '2025-07-24', 'OK'),
+('ETU002', '2025-02-01', '2025-07-01', 'KO'),
+('ETU003', '2025-04-01', '2025-12-01', 'OK'),
+('ENS001', '2025-07-01', '2026-07-01', 'OK'),
+('ENS002', '2025-08-01', '2026-05-01', 'KO'),
+('ENS003', '2025-07-01', '2026-06-01', 'OK'),
+('PROF001', '2025-06-01', '2025-12-01', 'OK'),
+('PROF002', '2024-10-01', '2025-06-01', 'KO');
+
+package com.example.Biblio2.repository;
+
+import com.example.Biblio2.model.Quota;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface QuotaRepository extends JpaRepository<Quota, String> {
+    Quota findByAdherentId(String adherentId);
+}

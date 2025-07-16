@@ -11,5 +11,8 @@ public interface AdherentRepository extends JpaRepository<Adherent, Long> {
     
     Optional<Adherent> findByNumeroAdherent(String numeroAdherent);
     
-    boolean existsByNumeroAdherent(String numeroAdherent);
+    Optional<Adherent> findByNom(String nom);
+    
+    @Query("SELECT a FROM Adherent a WHERE a.utilisateur.id = :utilisateurId")
+    Optional<Adherent> findByUtilisateurIdQuery(@Param("utilisateurId") Long utilisateurId);
 } 

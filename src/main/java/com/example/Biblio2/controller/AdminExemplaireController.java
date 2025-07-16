@@ -39,11 +39,8 @@ public class AdminExemplaireController {
         // Récupérer tous les exemplaires
         List<ExemplaireDTO> exemplaires = exemplaireService.getAllExemplaires();
         model.addAttribute("exemplaires", exemplaires);
-        
-        // Récupérer tous les livres pour le formulaire d'ajout
         List<LivreResponseDTO> livres = livreService.getAllLivres();
         model.addAttribute("livres", livres);
-        
         return "admin/exemplaires";
     }
     

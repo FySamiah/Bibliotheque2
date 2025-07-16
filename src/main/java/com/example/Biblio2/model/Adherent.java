@@ -41,6 +41,18 @@ public class Adherent {
     @Column(name = "quota_maximum")
     private Integer quotaMaximum = 5;
     
+    @Column(name = "type_adherent")
+    private String typeAdherent;
+
+    @Column(name = "quota_actuel")
+    private Integer quotaActuel = 0;
+
+    @Column(name = "quota_maximum")
+    private Integer quotaMaximum = 5;
+
+    @Column(name = "email")
+    private String email;
+    
     // Constructeurs
     public Adherent() {}
     
@@ -139,4 +151,13 @@ public class Adherent {
     public void setQuotaMaximum(Integer quotaMaximum) {
         this.quotaMaximum = quotaMaximum;
     }
+
+    public String getTypeAdherent() { return typeAdherent; }
+    public void setTypeAdherent(String typeAdherent) { this.typeAdherent = typeAdherent; }
+    public Integer getQuotaActuel() { return quotaActuel; }
+    public void setQuotaActuel(Integer quotaActuel) { this.quotaActuel = quotaActuel; }
+    public Integer getQuotaMaximum() { return quotaMaximum; }
+    public void setQuotaMaximum(Integer quotaMaximum) { this.quotaMaximum = quotaMaximum; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
 } 

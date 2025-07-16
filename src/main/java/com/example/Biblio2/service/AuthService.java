@@ -35,9 +35,9 @@ public class AuthService {
                 true,
                 "Connexion réussie - Bibliothécaire",
                 "BIBLIOTHECAIRE",
-                bibliothecaire.getNom(),
-                bibliothecaire.getPrenom(),
-                bibliothecaire.getMatricule()
+                "Admin",
+                "Test",
+                "admin"
             );
         }
         
@@ -49,9 +49,9 @@ public class AuthService {
                 true,
                 "Connexion réussie - Adhérent",
                 "ADHERENT",
-                adherent.getNom(),
-                adherent.getPrenom(),
-                adherent.getNumeroAdherent()
+                "Adhérent",
+                "Test",
+                "adherent1"
             );
         }
         

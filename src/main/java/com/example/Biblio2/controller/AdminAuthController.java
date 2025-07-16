@@ -14,14 +14,20 @@ public class AdminAuthController {
     @GetMapping("/dashboard")
     public String dashboard(HttpSession session, Model model) {
         String nomUtilisateur = (String) session.getAttribute("nomUtilisateur");
-        String userRole = (String) session.getAttribute("userRole");
         
-        if (nomUtilisateur == null || !"ADMIN".equals(userRole)) {
+        if (nomUtilisateur == null || !isBibliothecaire(nomUtilisateur)) {
             return "redirect:/login?error=unauthorized";
         }
         
-        // Ajouter les informations de l'admin au modèle
-        model.addAttribute("username", nomUtilisateur);
+        // Ajouter les informations du bibliothécaire au modèle
+        Optional<Utilisateur> utilisateur = utilisateurRepository.findByNom(nomUtilisateur);
+        if (utilisateur.isPresent()) {
+            Optional<Bibliothecaire> bibliothecaire = bibliothecaireRepository.findByUtilisateurId(utilisateur.get().getId());
+            if (bibliothecaire.isPresent()) {
+                model.addAttribute("bibliothecaire", bibliothecaire.get());
+                model.addAttribute("username", bibliothecaire.get().getPrenom() + " " + bibliothecaire.get().getNom());
+            }
+        }
         
         return "admin/dashboard";
     }
@@ -30,14 +36,20 @@ public class AdminAuthController {
     @GetMapping("/livres")
     public String gestionLivres(HttpSession session, Model model) {
         String nomUtilisateur = (String) session.getAttribute("nomUtilisateur");
-        String userRole = (String) session.getAttribute("userRole");
         
-        if (nomUtilisateur == null || !"ADMIN".equals(userRole)) {
+        if (nomUtilisateur == null || !isBibliothecaire(nomUtilisateur)) {
             return "redirect:/login?error=unauthorized";
         }
         
-        // Ajouter les informations de l'admin au modèle
-        model.addAttribute("username", nomUtilisateur);
+        // Ajouter les informations du bibliothécaire au modèle
+        Optional<Utilisateur> utilisateur = utilisateurRepository.findByNom(nomUtilisateur);
+        if (utilisateur.isPresent()) {
+            Optional<Bibliothecaire> bibliothecaire = bibliothecaireRepository.findByUtilisateurId(utilisateur.get().getId());
+            if (bibliothecaire.isPresent()) {
+                model.addAttribute("bibliothecaire", bibliothecaire.get());
+                model.addAttribute("username", bibliothecaire.get().getPrenom() + " " + bibliothecaire.get().getNom());
+            }
+        }
         
         return "admin/livres";
     }

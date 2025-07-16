@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Mes pénalités</title>
+</head>
+<body>
+<h1>Mes pénalités</h1>
+<table border="1">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Date début</th>
+        <th>Date fin</th>
+        <th>Statut</th>
+        <th>Prêt</th>
+        <th>Détail</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="penalite : ${penalites}">
+        <td th:text="${penalite.id}"></td>
+        <td th:text="${penalite.dateDebut}"></td>
+        <td th:text="${penalite.dateFin}"></td>
+        <td th:text="${penalite.statut}"></td>
+        <td th:text="${penalite.pretId}"></td>
+        <td><a th:href="@{'/adherent/penalites/' + ${penalite.id}}">Voir</a></td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html> 
